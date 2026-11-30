@@ -112,6 +112,7 @@ abstract class CommandeRepository {
     required String establishmentId,
     required String commandeId,
     CommandePaymentMethod paymentMethod = CommandePaymentMethod.cash,
+    String? actorMemberId,
   });
 
   Future<void> attachClient({

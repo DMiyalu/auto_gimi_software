@@ -35,6 +35,7 @@ abstract final class Routes {
   static const roomCategoryNew = '/chambres/categories/new';
   static const roomCategoryEdit = '/chambres/categories/edit/:id';
   static const inventories = '/inventaires';
+  static const caisse = '/caisse';
   static const inventoryDetail = '/inventaires/:id';
 
   static String serviceEditPath(String id) => '/services/edit/$id';

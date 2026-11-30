@@ -5159,6 +5159,26 @@ class $CommandesTable extends Commandes
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _paidAtMeta = const VerificationMeta('paidAt');
+  @override
+  late final GeneratedColumn<DateTime> paidAt = GeneratedColumn<DateTime>(
+    'paid_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _caisseSessionIdMeta = const VerificationMeta(
+    'caisseSessionId',
+  );
+  @override
+  late final GeneratedColumn<String> caisseSessionId = GeneratedColumn<String>(
+    'caisse_session_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -5222,6 +5242,8 @@ class $CommandesTable extends Commandes
     contexte,
     montantTotal,
     paymentMethod,
+    paidAt,
+    caisseSessionId,
     createdAt,
     updatedAt,
     isDeleted,
@@ -5306,6 +5328,21 @@ class $CommandesTable extends Commandes
         ),
       );
     }
+    if (data.containsKey('paid_at')) {
+      context.handle(
+        _paidAtMeta,
+        paidAt.isAcceptableOrUnknown(data['paid_at']!, _paidAtMeta),
+      );
+    }
+    if (data.containsKey('caisse_session_id')) {
+      context.handle(
+        _caisseSessionIdMeta,
+        caisseSessionId.isAcceptableOrUnknown(
+          data['caisse_session_id']!,
+          _caisseSessionIdMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -5379,6 +5416,14 @@ class $CommandesTable extends Commandes
         DriftSqlType.string,
         data['${effectivePrefix}payment_method'],
       ),
+      paidAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}paid_at'],
+      ),
+      caisseSessionId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}caisse_session_id'],
+      ),
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -5414,6 +5459,8 @@ class Commande extends DataClass implements Insertable<Commande> {
   final String? contexte;
   final double montantTotal;
   final String? paymentMethod;
+  final DateTime? paidAt;
+  final String? caisseSessionId;
   final DateTime createdAt;
   final DateTime updatedAt;
   final bool isDeleted;
@@ -5428,6 +5475,8 @@ class Commande extends DataClass implements Insertable<Commande> {
     this.contexte,
     required this.montantTotal,
     this.paymentMethod,
+    this.paidAt,
+    this.caisseSessionId,
     required this.createdAt,
     required this.updatedAt,
     required this.isDeleted,
@@ -5452,6 +5501,12 @@ class Commande extends DataClass implements Insertable<Commande> {
     map['montant_total'] = Variable<double>(montantTotal);
     if (!nullToAbsent || paymentMethod != null) {
       map['payment_method'] = Variable<String>(paymentMethod);
+    }
+    if (!nullToAbsent || paidAt != null) {
+      map['paid_at'] = Variable<DateTime>(paidAt);
+    }
+    if (!nullToAbsent || caisseSessionId != null) {
+      map['caisse_session_id'] = Variable<String>(caisseSessionId);
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
@@ -5479,6 +5534,12 @@ class Commande extends DataClass implements Insertable<Commande> {
       paymentMethod: paymentMethod == null && nullToAbsent
           ? const Value.absent()
           : Value(paymentMethod),
+      paidAt: paidAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(paidAt),
+      caisseSessionId: caisseSessionId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(caisseSessionId),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
       isDeleted: Value(isDeleted),
@@ -5501,6 +5562,8 @@ class Commande extends DataClass implements Insertable<Commande> {
       contexte: serializer.fromJson<String?>(json['contexte']),
       montantTotal: serializer.fromJson<double>(json['montantTotal']),
       paymentMethod: serializer.fromJson<String?>(json['paymentMethod']),
+      paidAt: serializer.fromJson<DateTime?>(json['paidAt']),
+      caisseSessionId: serializer.fromJson<String?>(json['caisseSessionId']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
       isDeleted: serializer.fromJson<bool>(json['isDeleted']),
@@ -5520,6 +5583,8 @@ class Commande extends DataClass implements Insertable<Commande> {
       'contexte': serializer.toJson<String?>(contexte),
       'montantTotal': serializer.toJson<double>(montantTotal),
       'paymentMethod': serializer.toJson<String?>(paymentMethod),
+      'paidAt': serializer.toJson<DateTime?>(paidAt),
+      'caisseSessionId': serializer.toJson<String?>(caisseSessionId),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
       'isDeleted': serializer.toJson<bool>(isDeleted),
@@ -5537,6 +5602,8 @@ class Commande extends DataClass implements Insertable<Commande> {
     Value<String?> contexte = const Value.absent(),
     double? montantTotal,
     Value<String?> paymentMethod = const Value.absent(),
+    Value<DateTime?> paidAt = const Value.absent(),
+    Value<String?> caisseSessionId = const Value.absent(),
     DateTime? createdAt,
     DateTime? updatedAt,
     bool? isDeleted,
@@ -5555,6 +5622,10 @@ class Commande extends DataClass implements Insertable<Commande> {
     paymentMethod: paymentMethod.present
         ? paymentMethod.value
         : this.paymentMethod,
+    paidAt: paidAt.present ? paidAt.value : this.paidAt,
+    caisseSessionId: caisseSessionId.present
+        ? caisseSessionId.value
+        : this.caisseSessionId,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
     isDeleted: isDeleted ?? this.isDeleted,
@@ -5579,6 +5650,10 @@ class Commande extends DataClass implements Insertable<Commande> {
       paymentMethod: data.paymentMethod.present
           ? data.paymentMethod.value
           : this.paymentMethod,
+      paidAt: data.paidAt.present ? data.paidAt.value : this.paidAt,
+      caisseSessionId: data.caisseSessionId.present
+          ? data.caisseSessionId.value
+          : this.caisseSessionId,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
       isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
@@ -5598,6 +5673,8 @@ class Commande extends DataClass implements Insertable<Commande> {
           ..write('contexte: $contexte, ')
           ..write('montantTotal: $montantTotal, ')
           ..write('paymentMethod: $paymentMethod, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('caisseSessionId: $caisseSessionId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted, ')
@@ -5617,6 +5694,8 @@ class Commande extends DataClass implements Insertable<Commande> {
     contexte,
     montantTotal,
     paymentMethod,
+    paidAt,
+    caisseSessionId,
     createdAt,
     updatedAt,
     isDeleted,
@@ -5635,6 +5714,8 @@ class Commande extends DataClass implements Insertable<Commande> {
           other.contexte == this.contexte &&
           other.montantTotal == this.montantTotal &&
           other.paymentMethod == this.paymentMethod &&
+          other.paidAt == this.paidAt &&
+          other.caisseSessionId == this.caisseSessionId &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt &&
           other.isDeleted == this.isDeleted &&
@@ -5651,6 +5732,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
   final Value<String?> contexte;
   final Value<double> montantTotal;
   final Value<String?> paymentMethod;
+  final Value<DateTime?> paidAt;
+  final Value<String?> caisseSessionId;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   final Value<bool> isDeleted;
@@ -5666,6 +5749,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.contexte = const Value.absent(),
     this.montantTotal = const Value.absent(),
     this.paymentMethod = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.caisseSessionId = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
     this.isDeleted = const Value.absent(),
@@ -5682,6 +5767,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     this.contexte = const Value.absent(),
     this.montantTotal = const Value.absent(),
     this.paymentMethod = const Value.absent(),
+    this.paidAt = const Value.absent(),
+    this.caisseSessionId = const Value.absent(),
     required DateTime createdAt,
     required DateTime updatedAt,
     this.isDeleted = const Value.absent(),
@@ -5701,6 +5788,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Expression<String>? contexte,
     Expression<double>? montantTotal,
     Expression<String>? paymentMethod,
+    Expression<DateTime>? paidAt,
+    Expression<String>? caisseSessionId,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
     Expression<bool>? isDeleted,
@@ -5717,6 +5806,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       if (contexte != null) 'contexte': contexte,
       if (montantTotal != null) 'montant_total': montantTotal,
       if (paymentMethod != null) 'payment_method': paymentMethod,
+      if (paidAt != null) 'paid_at': paidAt,
+      if (caisseSessionId != null) 'caisse_session_id': caisseSessionId,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
       if (isDeleted != null) 'is_deleted': isDeleted,
@@ -5735,6 +5826,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     Value<String?>? contexte,
     Value<double>? montantTotal,
     Value<String?>? paymentMethod,
+    Value<DateTime?>? paidAt,
+    Value<String?>? caisseSessionId,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
     Value<bool>? isDeleted,
@@ -5751,6 +5844,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
       contexte: contexte ?? this.contexte,
       montantTotal: montantTotal ?? this.montantTotal,
       paymentMethod: paymentMethod ?? this.paymentMethod,
+      paidAt: paidAt ?? this.paidAt,
+      caisseSessionId: caisseSessionId ?? this.caisseSessionId,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       isDeleted: isDeleted ?? this.isDeleted,
@@ -5789,6 +5884,12 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
     if (paymentMethod.present) {
       map['payment_method'] = Variable<String>(paymentMethod.value);
     }
+    if (paidAt.present) {
+      map['paid_at'] = Variable<DateTime>(paidAt.value);
+    }
+    if (caisseSessionId.present) {
+      map['caisse_session_id'] = Variable<String>(caisseSessionId.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -5819,6 +5920,8 @@ class CommandesCompanion extends UpdateCompanion<Commande> {
           ..write('contexte: $contexte, ')
           ..write('montantTotal: $montantTotal, ')
           ..write('paymentMethod: $paymentMethod, ')
+          ..write('paidAt: $paidAt, ')
+          ..write('caisseSessionId: $caisseSessionId, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted, ')
@@ -7426,6 +7529,1053 @@ class CommandeEnvoisCompanion extends UpdateCompanion<CommandeEnvoi> {
           ..write('validatedByMemberId: $validatedByMemberId, ')
           ..write('validatedAt: $validatedAt, ')
           ..write('printedAt: $printedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CaisseSessionsTable extends CaisseSessions
+    with TableInfo<$CaisseSessionsTable, CaisseSession> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CaisseSessionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _establishmentIdMeta = const VerificationMeta(
+    'establishmentId',
+  );
+  @override
+  late final GeneratedColumn<String> establishmentId = GeneratedColumn<String>(
+    'establishment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
+  @override
+  late final GeneratedColumn<int> numero = GeneratedColumn<int>(
+    'numero',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ouverte'),
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> openedAt = GeneratedColumn<DateTime>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _openedByMemberIdMeta = const VerificationMeta(
+    'openedByMemberId',
+  );
+  @override
+  late final GeneratedColumn<String> openedByMemberId = GeneratedColumn<String>(
+    'opened_by_member_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _closedAtMeta = const VerificationMeta(
+    'closedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> closedAt = GeneratedColumn<DateTime>(
+    'closed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _closedByMemberIdMeta = const VerificationMeta(
+    'closedByMemberId',
+  );
+  @override
+  late final GeneratedColumn<String> closedByMemberId = GeneratedColumn<String>(
+    'closed_by_member_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _montantTheoriqueMeta = const VerificationMeta(
+    'montantTheorique',
+  );
+  @override
+  late final GeneratedColumn<double> montantTheorique = GeneratedColumn<double>(
+    'montant_theorique',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _montantDeclareMeta = const VerificationMeta(
+    'montantDeclare',
+  );
+  @override
+  late final GeneratedColumn<double> montantDeclare = GeneratedColumn<double>(
+    'montant_declare',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _ecartMeta = const VerificationMeta('ecart');
+  @override
+  late final GeneratedColumn<double> ecart = GeneratedColumn<double>(
+    'ecart',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _nombreCommandesMeta = const VerificationMeta(
+    'nombreCommandes',
+  );
+  @override
+  late final GeneratedColumn<int> nombreCommandes = GeneratedColumn<int>(
+    'nombre_commandes',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _detailParModeJsonMeta = const VerificationMeta(
+    'detailParModeJson',
+  );
+  @override
+  late final GeneratedColumn<String> detailParModeJson =
+      GeneratedColumn<String>(
+        'detail_par_mode_json',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  @override
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    establishmentId,
+    numero,
+    statut,
+    openedAt,
+    openedByMemberId,
+    closedAt,
+    closedByMemberId,
+    montantTheorique,
+    montantDeclare,
+    ecart,
+    nombreCommandes,
+    detailParModeJson,
+    note,
+    createdAt,
+    updatedAt,
+    isDeleted,
+    isDirty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'caisse_sessions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CaisseSession> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('establishment_id')) {
+      context.handle(
+        _establishmentIdMeta,
+        establishmentId.isAcceptableOrUnknown(
+          data['establishment_id']!,
+          _establishmentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('numero')) {
+      context.handle(
+        _numeroMeta,
+        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
+      );
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('opened_by_member_id')) {
+      context.handle(
+        _openedByMemberIdMeta,
+        openedByMemberId.isAcceptableOrUnknown(
+          data['opened_by_member_id']!,
+          _openedByMemberIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('closed_at')) {
+      context.handle(
+        _closedAtMeta,
+        closedAt.isAcceptableOrUnknown(data['closed_at']!, _closedAtMeta),
+      );
+    }
+    if (data.containsKey('closed_by_member_id')) {
+      context.handle(
+        _closedByMemberIdMeta,
+        closedByMemberId.isAcceptableOrUnknown(
+          data['closed_by_member_id']!,
+          _closedByMemberIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('montant_theorique')) {
+      context.handle(
+        _montantTheoriqueMeta,
+        montantTheorique.isAcceptableOrUnknown(
+          data['montant_theorique']!,
+          _montantTheoriqueMeta,
+        ),
+      );
+    }
+    if (data.containsKey('montant_declare')) {
+      context.handle(
+        _montantDeclareMeta,
+        montantDeclare.isAcceptableOrUnknown(
+          data['montant_declare']!,
+          _montantDeclareMeta,
+        ),
+      );
+    }
+    if (data.containsKey('ecart')) {
+      context.handle(
+        _ecartMeta,
+        ecart.isAcceptableOrUnknown(data['ecart']!, _ecartMeta),
+      );
+    }
+    if (data.containsKey('nombre_commandes')) {
+      context.handle(
+        _nombreCommandesMeta,
+        nombreCommandes.isAcceptableOrUnknown(
+          data['nombre_commandes']!,
+          _nombreCommandesMeta,
+        ),
+      );
+    }
+    if (data.containsKey('detail_par_mode_json')) {
+      context.handle(
+        _detailParModeJsonMeta,
+        detailParModeJson.isAcceptableOrUnknown(
+          data['detail_par_mode_json']!,
+          _detailParModeJsonMeta,
+        ),
+      );
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CaisseSession map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CaisseSession(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      establishmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}establishment_id'],
+      )!,
+      numero: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}numero'],
+      )!,
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}opened_at'],
+      )!,
+      openedByMemberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}opened_by_member_id'],
+      ),
+      closedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}closed_at'],
+      ),
+      closedByMemberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}closed_by_member_id'],
+      ),
+      montantTheorique: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}montant_theorique'],
+      ),
+      montantDeclare: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}montant_declare'],
+      ),
+      ecart: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}ecart'],
+      ),
+      nombreCommandes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}nombre_commandes'],
+      ),
+      detailParModeJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}detail_par_mode_json'],
+      ),
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+    );
+  }
+
+  @override
+  $CaisseSessionsTable createAlias(String alias) {
+    return $CaisseSessionsTable(attachedDatabase, alias);
+  }
+}
+
+class CaisseSession extends DataClass implements Insertable<CaisseSession> {
+  final String id;
+  final String establishmentId;
+  final int numero;
+
+  /// `ouverte` | `cloturee`.
+  final String statut;
+  final DateTime openedAt;
+  final String? openedByMemberId;
+  final DateTime? closedAt;
+  final String? closedByMemberId;
+
+  /// Total encaissé calculé par l'application à la clôture.
+  final double? montantTheorique;
+
+  /// Montant réellement encaissé, saisi par le gérant.
+  final double? montantDeclare;
+
+  /// `montantDeclare - montantTheorique`.
+  final double? ecart;
+  final int? nombreCommandes;
+
+  /// JSON `{modePaiement: montant}` figé à la clôture.
+  final String? detailParModeJson;
+  final String? note;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final bool isDeleted;
+  final bool isDirty;
+  const CaisseSession({
+    required this.id,
+    required this.establishmentId,
+    required this.numero,
+    required this.statut,
+    required this.openedAt,
+    this.openedByMemberId,
+    this.closedAt,
+    this.closedByMemberId,
+    this.montantTheorique,
+    this.montantDeclare,
+    this.ecart,
+    this.nombreCommandes,
+    this.detailParModeJson,
+    this.note,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+    required this.isDirty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['establishment_id'] = Variable<String>(establishmentId);
+    map['numero'] = Variable<int>(numero);
+    map['statut'] = Variable<String>(statut);
+    map['opened_at'] = Variable<DateTime>(openedAt);
+    if (!nullToAbsent || openedByMemberId != null) {
+      map['opened_by_member_id'] = Variable<String>(openedByMemberId);
+    }
+    if (!nullToAbsent || closedAt != null) {
+      map['closed_at'] = Variable<DateTime>(closedAt);
+    }
+    if (!nullToAbsent || closedByMemberId != null) {
+      map['closed_by_member_id'] = Variable<String>(closedByMemberId);
+    }
+    if (!nullToAbsent || montantTheorique != null) {
+      map['montant_theorique'] = Variable<double>(montantTheorique);
+    }
+    if (!nullToAbsent || montantDeclare != null) {
+      map['montant_declare'] = Variable<double>(montantDeclare);
+    }
+    if (!nullToAbsent || ecart != null) {
+      map['ecart'] = Variable<double>(ecart);
+    }
+    if (!nullToAbsent || nombreCommandes != null) {
+      map['nombre_commandes'] = Variable<int>(nombreCommandes);
+    }
+    if (!nullToAbsent || detailParModeJson != null) {
+      map['detail_par_mode_json'] = Variable<String>(detailParModeJson);
+    }
+    if (!nullToAbsent || note != null) {
+      map['note'] = Variable<String>(note);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    return map;
+  }
+
+  CaisseSessionsCompanion toCompanion(bool nullToAbsent) {
+    return CaisseSessionsCompanion(
+      id: Value(id),
+      establishmentId: Value(establishmentId),
+      numero: Value(numero),
+      statut: Value(statut),
+      openedAt: Value(openedAt),
+      openedByMemberId: openedByMemberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(openedByMemberId),
+      closedAt: closedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedAt),
+      closedByMemberId: closedByMemberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(closedByMemberId),
+      montantTheorique: montantTheorique == null && nullToAbsent
+          ? const Value.absent()
+          : Value(montantTheorique),
+      montantDeclare: montantDeclare == null && nullToAbsent
+          ? const Value.absent()
+          : Value(montantDeclare),
+      ecart: ecart == null && nullToAbsent
+          ? const Value.absent()
+          : Value(ecart),
+      nombreCommandes: nombreCommandes == null && nullToAbsent
+          ? const Value.absent()
+          : Value(nombreCommandes),
+      detailParModeJson: detailParModeJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(detailParModeJson),
+      note: note == null && nullToAbsent ? const Value.absent() : Value(note),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+      isDirty: Value(isDirty),
+    );
+  }
+
+  factory CaisseSession.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CaisseSession(
+      id: serializer.fromJson<String>(json['id']),
+      establishmentId: serializer.fromJson<String>(json['establishmentId']),
+      numero: serializer.fromJson<int>(json['numero']),
+      statut: serializer.fromJson<String>(json['statut']),
+      openedAt: serializer.fromJson<DateTime>(json['openedAt']),
+      openedByMemberId: serializer.fromJson<String?>(json['openedByMemberId']),
+      closedAt: serializer.fromJson<DateTime?>(json['closedAt']),
+      closedByMemberId: serializer.fromJson<String?>(json['closedByMemberId']),
+      montantTheorique: serializer.fromJson<double?>(json['montantTheorique']),
+      montantDeclare: serializer.fromJson<double?>(json['montantDeclare']),
+      ecart: serializer.fromJson<double?>(json['ecart']),
+      nombreCommandes: serializer.fromJson<int?>(json['nombreCommandes']),
+      detailParModeJson: serializer.fromJson<String?>(
+        json['detailParModeJson'],
+      ),
+      note: serializer.fromJson<String?>(json['note']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'establishmentId': serializer.toJson<String>(establishmentId),
+      'numero': serializer.toJson<int>(numero),
+      'statut': serializer.toJson<String>(statut),
+      'openedAt': serializer.toJson<DateTime>(openedAt),
+      'openedByMemberId': serializer.toJson<String?>(openedByMemberId),
+      'closedAt': serializer.toJson<DateTime?>(closedAt),
+      'closedByMemberId': serializer.toJson<String?>(closedByMemberId),
+      'montantTheorique': serializer.toJson<double?>(montantTheorique),
+      'montantDeclare': serializer.toJson<double?>(montantDeclare),
+      'ecart': serializer.toJson<double?>(ecart),
+      'nombreCommandes': serializer.toJson<int?>(nombreCommandes),
+      'detailParModeJson': serializer.toJson<String?>(detailParModeJson),
+      'note': serializer.toJson<String?>(note),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'isDirty': serializer.toJson<bool>(isDirty),
+    };
+  }
+
+  CaisseSession copyWith({
+    String? id,
+    String? establishmentId,
+    int? numero,
+    String? statut,
+    DateTime? openedAt,
+    Value<String?> openedByMemberId = const Value.absent(),
+    Value<DateTime?> closedAt = const Value.absent(),
+    Value<String?> closedByMemberId = const Value.absent(),
+    Value<double?> montantTheorique = const Value.absent(),
+    Value<double?> montantDeclare = const Value.absent(),
+    Value<double?> ecart = const Value.absent(),
+    Value<int?> nombreCommandes = const Value.absent(),
+    Value<String?> detailParModeJson = const Value.absent(),
+    Value<String?> note = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    bool? isDeleted,
+    bool? isDirty,
+  }) => CaisseSession(
+    id: id ?? this.id,
+    establishmentId: establishmentId ?? this.establishmentId,
+    numero: numero ?? this.numero,
+    statut: statut ?? this.statut,
+    openedAt: openedAt ?? this.openedAt,
+    openedByMemberId: openedByMemberId.present
+        ? openedByMemberId.value
+        : this.openedByMemberId,
+    closedAt: closedAt.present ? closedAt.value : this.closedAt,
+    closedByMemberId: closedByMemberId.present
+        ? closedByMemberId.value
+        : this.closedByMemberId,
+    montantTheorique: montantTheorique.present
+        ? montantTheorique.value
+        : this.montantTheorique,
+    montantDeclare: montantDeclare.present
+        ? montantDeclare.value
+        : this.montantDeclare,
+    ecart: ecart.present ? ecart.value : this.ecart,
+    nombreCommandes: nombreCommandes.present
+        ? nombreCommandes.value
+        : this.nombreCommandes,
+    detailParModeJson: detailParModeJson.present
+        ? detailParModeJson.value
+        : this.detailParModeJson,
+    note: note.present ? note.value : this.note,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+    isDirty: isDirty ?? this.isDirty,
+  );
+  CaisseSession copyWithCompanion(CaisseSessionsCompanion data) {
+    return CaisseSession(
+      id: data.id.present ? data.id.value : this.id,
+      establishmentId: data.establishmentId.present
+          ? data.establishmentId.value
+          : this.establishmentId,
+      numero: data.numero.present ? data.numero.value : this.numero,
+      statut: data.statut.present ? data.statut.value : this.statut,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      openedByMemberId: data.openedByMemberId.present
+          ? data.openedByMemberId.value
+          : this.openedByMemberId,
+      closedAt: data.closedAt.present ? data.closedAt.value : this.closedAt,
+      closedByMemberId: data.closedByMemberId.present
+          ? data.closedByMemberId.value
+          : this.closedByMemberId,
+      montantTheorique: data.montantTheorique.present
+          ? data.montantTheorique.value
+          : this.montantTheorique,
+      montantDeclare: data.montantDeclare.present
+          ? data.montantDeclare.value
+          : this.montantDeclare,
+      ecart: data.ecart.present ? data.ecart.value : this.ecart,
+      nombreCommandes: data.nombreCommandes.present
+          ? data.nombreCommandes.value
+          : this.nombreCommandes,
+      detailParModeJson: data.detailParModeJson.present
+          ? data.detailParModeJson.value
+          : this.detailParModeJson,
+      note: data.note.present ? data.note.value : this.note,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaisseSession(')
+          ..write('id: $id, ')
+          ..write('establishmentId: $establishmentId, ')
+          ..write('numero: $numero, ')
+          ..write('statut: $statut, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openedByMemberId: $openedByMemberId, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closedByMemberId: $closedByMemberId, ')
+          ..write('montantTheorique: $montantTheorique, ')
+          ..write('montantDeclare: $montantDeclare, ')
+          ..write('ecart: $ecart, ')
+          ..write('nombreCommandes: $nombreCommandes, ')
+          ..write('detailParModeJson: $detailParModeJson, ')
+          ..write('note: $note, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('isDirty: $isDirty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    establishmentId,
+    numero,
+    statut,
+    openedAt,
+    openedByMemberId,
+    closedAt,
+    closedByMemberId,
+    montantTheorique,
+    montantDeclare,
+    ecart,
+    nombreCommandes,
+    detailParModeJson,
+    note,
+    createdAt,
+    updatedAt,
+    isDeleted,
+    isDirty,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CaisseSession &&
+          other.id == this.id &&
+          other.establishmentId == this.establishmentId &&
+          other.numero == this.numero &&
+          other.statut == this.statut &&
+          other.openedAt == this.openedAt &&
+          other.openedByMemberId == this.openedByMemberId &&
+          other.closedAt == this.closedAt &&
+          other.closedByMemberId == this.closedByMemberId &&
+          other.montantTheorique == this.montantTheorique &&
+          other.montantDeclare == this.montantDeclare &&
+          other.ecart == this.ecart &&
+          other.nombreCommandes == this.nombreCommandes &&
+          other.detailParModeJson == this.detailParModeJson &&
+          other.note == this.note &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted &&
+          other.isDirty == this.isDirty);
+}
+
+class CaisseSessionsCompanion extends UpdateCompanion<CaisseSession> {
+  final Value<String> id;
+  final Value<String> establishmentId;
+  final Value<int> numero;
+  final Value<String> statut;
+  final Value<DateTime> openedAt;
+  final Value<String?> openedByMemberId;
+  final Value<DateTime?> closedAt;
+  final Value<String?> closedByMemberId;
+  final Value<double?> montantTheorique;
+  final Value<double?> montantDeclare;
+  final Value<double?> ecart;
+  final Value<int?> nombreCommandes;
+  final Value<String?> detailParModeJson;
+  final Value<String?> note;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<bool> isDeleted;
+  final Value<bool> isDirty;
+  final Value<int> rowid;
+  const CaisseSessionsCompanion({
+    this.id = const Value.absent(),
+    this.establishmentId = const Value.absent(),
+    this.numero = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.openedByMemberId = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closedByMemberId = const Value.absent(),
+    this.montantTheorique = const Value.absent(),
+    this.montantDeclare = const Value.absent(),
+    this.ecart = const Value.absent(),
+    this.nombreCommandes = const Value.absent(),
+    this.detailParModeJson = const Value.absent(),
+    this.note = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CaisseSessionsCompanion.insert({
+    required String id,
+    this.establishmentId = const Value.absent(),
+    this.numero = const Value.absent(),
+    this.statut = const Value.absent(),
+    required DateTime openedAt,
+    this.openedByMemberId = const Value.absent(),
+    this.closedAt = const Value.absent(),
+    this.closedByMemberId = const Value.absent(),
+    this.montantTheorique = const Value.absent(),
+    this.montantDeclare = const Value.absent(),
+    this.ecart = const Value.absent(),
+    this.nombreCommandes = const Value.absent(),
+    this.detailParModeJson = const Value.absent(),
+    this.note = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       openedAt = Value(openedAt),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CaisseSession> custom({
+    Expression<String>? id,
+    Expression<String>? establishmentId,
+    Expression<int>? numero,
+    Expression<String>? statut,
+    Expression<DateTime>? openedAt,
+    Expression<String>? openedByMemberId,
+    Expression<DateTime>? closedAt,
+    Expression<String>? closedByMemberId,
+    Expression<double>? montantTheorique,
+    Expression<double>? montantDeclare,
+    Expression<double>? ecart,
+    Expression<int>? nombreCommandes,
+    Expression<String>? detailParModeJson,
+    Expression<String>? note,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isDeleted,
+    Expression<bool>? isDirty,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (establishmentId != null) 'establishment_id': establishmentId,
+      if (numero != null) 'numero': numero,
+      if (statut != null) 'statut': statut,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (openedByMemberId != null) 'opened_by_member_id': openedByMemberId,
+      if (closedAt != null) 'closed_at': closedAt,
+      if (closedByMemberId != null) 'closed_by_member_id': closedByMemberId,
+      if (montantTheorique != null) 'montant_theorique': montantTheorique,
+      if (montantDeclare != null) 'montant_declare': montantDeclare,
+      if (ecart != null) 'ecart': ecart,
+      if (nombreCommandes != null) 'nombre_commandes': nombreCommandes,
+      if (detailParModeJson != null) 'detail_par_mode_json': detailParModeJson,
+      if (note != null) 'note': note,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CaisseSessionsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? establishmentId,
+    Value<int>? numero,
+    Value<String>? statut,
+    Value<DateTime>? openedAt,
+    Value<String?>? openedByMemberId,
+    Value<DateTime?>? closedAt,
+    Value<String?>? closedByMemberId,
+    Value<double?>? montantTheorique,
+    Value<double?>? montantDeclare,
+    Value<double?>? ecart,
+    Value<int?>? nombreCommandes,
+    Value<String?>? detailParModeJson,
+    Value<String?>? note,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<bool>? isDeleted,
+    Value<bool>? isDirty,
+    Value<int>? rowid,
+  }) {
+    return CaisseSessionsCompanion(
+      id: id ?? this.id,
+      establishmentId: establishmentId ?? this.establishmentId,
+      numero: numero ?? this.numero,
+      statut: statut ?? this.statut,
+      openedAt: openedAt ?? this.openedAt,
+      openedByMemberId: openedByMemberId ?? this.openedByMemberId,
+      closedAt: closedAt ?? this.closedAt,
+      closedByMemberId: closedByMemberId ?? this.closedByMemberId,
+      montantTheorique: montantTheorique ?? this.montantTheorique,
+      montantDeclare: montantDeclare ?? this.montantDeclare,
+      ecart: ecart ?? this.ecart,
+      nombreCommandes: nombreCommandes ?? this.nombreCommandes,
+      detailParModeJson: detailParModeJson ?? this.detailParModeJson,
+      note: note ?? this.note,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      isDirty: isDirty ?? this.isDirty,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (establishmentId.present) {
+      map['establishment_id'] = Variable<String>(establishmentId.value);
+    }
+    if (numero.present) {
+      map['numero'] = Variable<int>(numero.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<DateTime>(openedAt.value);
+    }
+    if (openedByMemberId.present) {
+      map['opened_by_member_id'] = Variable<String>(openedByMemberId.value);
+    }
+    if (closedAt.present) {
+      map['closed_at'] = Variable<DateTime>(closedAt.value);
+    }
+    if (closedByMemberId.present) {
+      map['closed_by_member_id'] = Variable<String>(closedByMemberId.value);
+    }
+    if (montantTheorique.present) {
+      map['montant_theorique'] = Variable<double>(montantTheorique.value);
+    }
+    if (montantDeclare.present) {
+      map['montant_declare'] = Variable<double>(montantDeclare.value);
+    }
+    if (ecart.present) {
+      map['ecart'] = Variable<double>(ecart.value);
+    }
+    if (nombreCommandes.present) {
+      map['nombre_commandes'] = Variable<int>(nombreCommandes.value);
+    }
+    if (detailParModeJson.present) {
+      map['detail_par_mode_json'] = Variable<String>(detailParModeJson.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CaisseSessionsCompanion(')
+          ..write('id: $id, ')
+          ..write('establishmentId: $establishmentId, ')
+          ..write('numero: $numero, ')
+          ..write('statut: $statut, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('openedByMemberId: $openedByMemberId, ')
+          ..write('closedAt: $closedAt, ')
+          ..write('closedByMemberId: $closedByMemberId, ')
+          ..write('montantTheorique: $montantTheorique, ')
+          ..write('montantDeclare: $montantDeclare, ')
+          ..write('ecart: $ecart, ')
+          ..write('nombreCommandes: $nombreCommandes, ')
+          ..write('detailParModeJson: $detailParModeJson, ')
+          ..write('note: $note, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt, ')
           ..write('isDeleted: $isDeleted, ')
@@ -14303,6 +15453,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $CommandesTable commandes = $CommandesTable(this);
   late final $LigneCommandesTable ligneCommandes = $LigneCommandesTable(this);
   late final $CommandeEnvoisTable commandeEnvois = $CommandeEnvoisTable(this);
+  late final $CaisseSessionsTable caisseSessions = $CaisseSessionsTable(this);
   late final $FacturesTable factures = $FacturesTable(this);
   late final $PaiementsTable paiements = $PaiementsTable(this);
   late final $InventairesTable inventaires = $InventairesTable(this);
@@ -14336,6 +15487,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     commandes,
     ligneCommandes,
     commandeEnvois,
+    caisseSessions,
     factures,
     paiements,
     inventaires,
@@ -18731,6 +19883,8 @@ typedef $$CommandesTableCreateCompanionBuilder =
       Value<String?> contexte,
       Value<double> montantTotal,
       Value<String?> paymentMethod,
+      Value<DateTime?> paidAt,
+      Value<String?> caisseSessionId,
       required DateTime createdAt,
       required DateTime updatedAt,
       Value<bool> isDeleted,
@@ -18748,6 +19902,8 @@ typedef $$CommandesTableUpdateCompanionBuilder =
       Value<String?> contexte,
       Value<double> montantTotal,
       Value<String?> paymentMethod,
+      Value<DateTime?> paidAt,
+      Value<String?> caisseSessionId,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
       Value<bool> isDeleted,
@@ -18853,6 +20009,16 @@ class $$CommandesTableFilterComposer
 
   ColumnFilters<String> get paymentMethod => $composableBuilder(
     column: $table.paymentMethod,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get caisseSessionId => $composableBuilder(
+    column: $table.caisseSessionId,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -18981,6 +20147,16 @@ class $$CommandesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<DateTime> get paidAt => $composableBuilder(
+    column: $table.paidAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get caisseSessionId => $composableBuilder(
+    column: $table.caisseSessionId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<DateTime> get createdAt => $composableBuilder(
     column: $table.createdAt,
     builder: (column) => ColumnOrderings(column),
@@ -19043,6 +20219,14 @@ class $$CommandesTableAnnotationComposer
 
   GeneratedColumn<String> get paymentMethod => $composableBuilder(
     column: $table.paymentMethod,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get paidAt =>
+      $composableBuilder(column: $table.paidAt, builder: (column) => column);
+
+  GeneratedColumn<String> get caisseSessionId => $composableBuilder(
+    column: $table.caisseSessionId,
     builder: (column) => column,
   );
 
@@ -19149,6 +20333,8 @@ class $$CommandesTableTableManager
                 Value<String?> contexte = const Value.absent(),
                 Value<double> montantTotal = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
+                Value<DateTime?> paidAt = const Value.absent(),
+                Value<String?> caisseSessionId = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
                 Value<bool> isDeleted = const Value.absent(),
@@ -19164,6 +20350,8 @@ class $$CommandesTableTableManager
                 contexte: contexte,
                 montantTotal: montantTotal,
                 paymentMethod: paymentMethod,
+                paidAt: paidAt,
+                caisseSessionId: caisseSessionId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 isDeleted: isDeleted,
@@ -19181,6 +20369,8 @@ class $$CommandesTableTableManager
                 Value<String?> contexte = const Value.absent(),
                 Value<double> montantTotal = const Value.absent(),
                 Value<String?> paymentMethod = const Value.absent(),
+                Value<DateTime?> paidAt = const Value.absent(),
+                Value<String?> caisseSessionId = const Value.absent(),
                 required DateTime createdAt,
                 required DateTime updatedAt,
                 Value<bool> isDeleted = const Value.absent(),
@@ -19196,6 +20386,8 @@ class $$CommandesTableTableManager
                 contexte: contexte,
                 montantTotal: montantTotal,
                 paymentMethod: paymentMethod,
+                paidAt: paidAt,
+                caisseSessionId: caisseSessionId,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
                 isDeleted: isDeleted,
@@ -20362,6 +21554,469 @@ typedef $$CommandeEnvoisTableProcessedTableManager =
       (CommandeEnvoi, $$CommandeEnvoisTableReferences),
       CommandeEnvoi,
       PrefetchHooks Function({bool commandeId})
+    >;
+typedef $$CaisseSessionsTableCreateCompanionBuilder =
+    CaisseSessionsCompanion Function({
+      required String id,
+      Value<String> establishmentId,
+      Value<int> numero,
+      Value<String> statut,
+      required DateTime openedAt,
+      Value<String?> openedByMemberId,
+      Value<DateTime?> closedAt,
+      Value<String?> closedByMemberId,
+      Value<double?> montantTheorique,
+      Value<double?> montantDeclare,
+      Value<double?> ecart,
+      Value<int?> nombreCommandes,
+      Value<String?> detailParModeJson,
+      Value<String?> note,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<bool> isDeleted,
+      Value<bool> isDirty,
+      Value<int> rowid,
+    });
+typedef $$CaisseSessionsTableUpdateCompanionBuilder =
+    CaisseSessionsCompanion Function({
+      Value<String> id,
+      Value<String> establishmentId,
+      Value<int> numero,
+      Value<String> statut,
+      Value<DateTime> openedAt,
+      Value<String?> openedByMemberId,
+      Value<DateTime?> closedAt,
+      Value<String?> closedByMemberId,
+      Value<double?> montantTheorique,
+      Value<double?> montantDeclare,
+      Value<double?> ecart,
+      Value<int?> nombreCommandes,
+      Value<String?> detailParModeJson,
+      Value<String?> note,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<bool> isDeleted,
+      Value<bool> isDirty,
+      Value<int> rowid,
+    });
+
+class $$CaisseSessionsTableFilterComposer
+    extends Composer<_$AppDatabase, $CaisseSessionsTable> {
+  $$CaisseSessionsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statut => $composableBuilder(
+    column: $table.statut,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get openedByMemberId => $composableBuilder(
+    column: $table.openedByMemberId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get closedByMemberId => $composableBuilder(
+    column: $table.closedByMemberId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get montantTheorique => $composableBuilder(
+    column: $table.montantTheorique,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get montantDeclare => $composableBuilder(
+    column: $table.montantDeclare,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<double> get ecart => $composableBuilder(
+    column: $table.ecart,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get nombreCommandes => $composableBuilder(
+    column: $table.nombreCommandes,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get detailParModeJson => $composableBuilder(
+    column: $table.detailParModeJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$CaisseSessionsTableOrderingComposer
+    extends Composer<_$AppDatabase, $CaisseSessionsTable> {
+  $$CaisseSessionsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statut => $composableBuilder(
+    column: $table.statut,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get openedByMemberId => $composableBuilder(
+    column: $table.openedByMemberId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get closedAt => $composableBuilder(
+    column: $table.closedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get closedByMemberId => $composableBuilder(
+    column: $table.closedByMemberId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get montantTheorique => $composableBuilder(
+    column: $table.montantTheorique,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get montantDeclare => $composableBuilder(
+    column: $table.montantDeclare,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<double> get ecart => $composableBuilder(
+    column: $table.ecart,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get nombreCommandes => $composableBuilder(
+    column: $table.nombreCommandes,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get detailParModeJson => $composableBuilder(
+    column: $table.detailParModeJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get note => $composableBuilder(
+    column: $table.note,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CaisseSessionsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CaisseSessionsTable> {
+  $$CaisseSessionsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get numero =>
+      $composableBuilder(column: $table.numero, builder: (column) => column);
+
+  GeneratedColumn<String> get statut =>
+      $composableBuilder(column: $table.statut, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get openedByMemberId => $composableBuilder(
+    column: $table.openedByMemberId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get closedAt =>
+      $composableBuilder(column: $table.closedAt, builder: (column) => column);
+
+  GeneratedColumn<String> get closedByMemberId => $composableBuilder(
+    column: $table.closedByMemberId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get montantTheorique => $composableBuilder(
+    column: $table.montantTheorique,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get montantDeclare => $composableBuilder(
+    column: $table.montantDeclare,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<double> get ecart =>
+      $composableBuilder(column: $table.ecart, builder: (column) => column);
+
+  GeneratedColumn<int> get nombreCommandes => $composableBuilder(
+    column: $table.nombreCommandes,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get detailParModeJson => $composableBuilder(
+    column: $table.detailParModeJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get note =>
+      $composableBuilder(column: $table.note, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+}
+
+class $$CaisseSessionsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CaisseSessionsTable,
+          CaisseSession,
+          $$CaisseSessionsTableFilterComposer,
+          $$CaisseSessionsTableOrderingComposer,
+          $$CaisseSessionsTableAnnotationComposer,
+          $$CaisseSessionsTableCreateCompanionBuilder,
+          $$CaisseSessionsTableUpdateCompanionBuilder,
+          (
+            CaisseSession,
+            BaseReferences<_$AppDatabase, $CaisseSessionsTable, CaisseSession>,
+          ),
+          CaisseSession,
+          PrefetchHooks Function()
+        > {
+  $$CaisseSessionsTableTableManager(
+    _$AppDatabase db,
+    $CaisseSessionsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CaisseSessionsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CaisseSessionsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CaisseSessionsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> establishmentId = const Value.absent(),
+                Value<int> numero = const Value.absent(),
+                Value<String> statut = const Value.absent(),
+                Value<DateTime> openedAt = const Value.absent(),
+                Value<String?> openedByMemberId = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closedByMemberId = const Value.absent(),
+                Value<double?> montantTheorique = const Value.absent(),
+                Value<double?> montantDeclare = const Value.absent(),
+                Value<double?> ecart = const Value.absent(),
+                Value<int?> nombreCommandes = const Value.absent(),
+                Value<String?> detailParModeJson = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaisseSessionsCompanion(
+                id: id,
+                establishmentId: establishmentId,
+                numero: numero,
+                statut: statut,
+                openedAt: openedAt,
+                openedByMemberId: openedByMemberId,
+                closedAt: closedAt,
+                closedByMemberId: closedByMemberId,
+                montantTheorique: montantTheorique,
+                montantDeclare: montantDeclare,
+                ecart: ecart,
+                nombreCommandes: nombreCommandes,
+                detailParModeJson: detailParModeJson,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                isDirty: isDirty,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> establishmentId = const Value.absent(),
+                Value<int> numero = const Value.absent(),
+                Value<String> statut = const Value.absent(),
+                required DateTime openedAt,
+                Value<String?> openedByMemberId = const Value.absent(),
+                Value<DateTime?> closedAt = const Value.absent(),
+                Value<String?> closedByMemberId = const Value.absent(),
+                Value<double?> montantTheorique = const Value.absent(),
+                Value<double?> montantDeclare = const Value.absent(),
+                Value<double?> ecart = const Value.absent(),
+                Value<int?> nombreCommandes = const Value.absent(),
+                Value<String?> detailParModeJson = const Value.absent(),
+                Value<String?> note = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CaisseSessionsCompanion.insert(
+                id: id,
+                establishmentId: establishmentId,
+                numero: numero,
+                statut: statut,
+                openedAt: openedAt,
+                openedByMemberId: openedByMemberId,
+                closedAt: closedAt,
+                closedByMemberId: closedByMemberId,
+                montantTheorique: montantTheorique,
+                montantDeclare: montantDeclare,
+                ecart: ecart,
+                nombreCommandes: nombreCommandes,
+                detailParModeJson: detailParModeJson,
+                note: note,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                isDirty: isDirty,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$CaisseSessionsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CaisseSessionsTable,
+      CaisseSession,
+      $$CaisseSessionsTableFilterComposer,
+      $$CaisseSessionsTableOrderingComposer,
+      $$CaisseSessionsTableAnnotationComposer,
+      $$CaisseSessionsTableCreateCompanionBuilder,
+      $$CaisseSessionsTableUpdateCompanionBuilder,
+      (
+        CaisseSession,
+        BaseReferences<_$AppDatabase, $CaisseSessionsTable, CaisseSession>,
+      ),
+      CaisseSession,
+      PrefetchHooks Function()
     >;
 typedef $$FacturesTableCreateCompanionBuilder =
     FacturesCompanion Function({
@@ -25484,6 +27139,8 @@ class $AppDatabaseManager {
       $$LigneCommandesTableTableManager(_db, _db.ligneCommandes);
   $$CommandeEnvoisTableTableManager get commandeEnvois =>
       $$CommandeEnvoisTableTableManager(_db, _db.commandeEnvois);
+  $$CaisseSessionsTableTableManager get caisseSessions =>
+      $$CaisseSessionsTableTableManager(_db, _db.caisseSessions);
   $$FacturesTableTableManager get factures =>
       $$FacturesTableTableManager(_db, _db.factures);
   $$PaiementsTableTableManager get paiements =>

@@ -20,6 +20,7 @@ import '../../features/clients/presentation/screens/client_form_screen.dart';
 import '../../features/clients/presentation/screens/clients_list_screen.dart';
 import '../../features/garage/presentation/screens/new_prestation_screen.dart';
 import '../../features/garage/presentation/screens/prestation_detail_screen.dart';
+import '../../features/caisse/presentation/screens/caisse_screen.dart';
 import '../../features/inventory/presentation/screens/inventories_screen.dart';
 import '../../features/inventory/presentation/screens/inventory_detail_screen.dart';
 import '../../features/primary_module/models/activity_item.dart';
@@ -263,6 +264,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.roomCategoryEdit,
             builder: (_, state) =>
                 RoomCategoryFormScreen(categoryId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: Routes.caisse,
+            builder: (context, state) => const CaisseScreen(),
           ),
           GoRoute(
             path: Routes.inventories,

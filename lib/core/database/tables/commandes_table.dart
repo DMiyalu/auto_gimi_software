@@ -10,6 +10,8 @@ class Commandes extends Table {
   TextColumn get contexte => text().nullable()();
   RealColumn get montantTotal => real().withDefault(const Constant(0))();
   TextColumn get paymentMethod => text().nullable()();
+  DateTimeColumn get paidAt => dateTime().nullable()();
+  TextColumn get caisseSessionId => text().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   DateTimeColumn get updatedAt => dateTime()();
   BoolColumn get isDeleted => boolean().withDefault(const Constant(false))();

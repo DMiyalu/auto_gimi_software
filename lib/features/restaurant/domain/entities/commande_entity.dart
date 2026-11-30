@@ -13,6 +13,8 @@ class CommandeEntity {
     this.context,
     required this.totalAmount,
     this.paymentMethod,
+    this.paidAt,
+    this.caisseSessionId,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -26,6 +28,10 @@ class CommandeEntity {
   final String? context;
   final double totalAmount;
   final CommandePaymentMethod? paymentMethod;
+
+  /// Date d'encaissement : rattache la commande à une session de caisse.
+  final DateTime? paidAt;
+  final String? caisseSessionId;
   final DateTime createdAt;
   final DateTime updatedAt;
 

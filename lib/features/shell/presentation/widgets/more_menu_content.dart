@@ -23,10 +23,18 @@ class MoreMenuContent extends ConsumerWidget {
     final config = ref.watch(primaryModuleConfigProvider);
     final establishment = ref.watch(currentEstablishmentProvider).valueOrNull;
     final canInviteMembers = ref.watch(canInviteMembersProvider);
+    final canManageCaisse = ref.watch(canManageCaisseProvider);
     final pendingInvitationCount =
         ref.watch(pendingInvitationsProvider).valueOrNull?.length ?? 0;
 
     final metierItems = [
+      if (canManageCaisse && config.category.usesRestaurantWorkflow)
+        _MenuEntry(
+          icon: Icons.point_of_sale_outlined,
+          title: 'Caisse',
+          subtitle: 'Clôture et historique des caisses',
+          onTap: () => context.push(Routes.caisse),
+        ),
       for (final item in config.moreMenuItems)
         _MenuEntry(
           icon: item.icon,

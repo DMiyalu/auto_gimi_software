@@ -302,6 +302,7 @@ class CommandeController extends AsyncNotifier<void> {
             establishmentId: establishmentId,
             commandeId: commandeId,
             paymentMethod: paymentMethod,
+            actorMemberId: _memberId,
           );
       ref.read(autoSyncCoordinatorProvider).schedulePush();
     });

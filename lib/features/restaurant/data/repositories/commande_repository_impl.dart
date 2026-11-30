@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../../../core/database/app_database.dart';
+import '../../../caisse/data/caisse_session_store.dart';
 import '../../domain/entities/commande_entity.dart';
 import '../../domain/entities/commande_envoi_entity.dart';
 import '../../domain/entities/ligne_commande_entity.dart';
@@ -535,6 +536,7 @@ class CommandeRepositoryImpl implements CommandeRepository {
     required String establishmentId,
     required String commandeId,
     CommandePaymentMethod paymentMethod = CommandePaymentMethod.cash,
+    String? actorMemberId,
   }) async {
     final commande = await _requireExistingCommande(
       establishmentId,
@@ -547,19 +549,30 @@ class CommandeRepositoryImpl implements CommandeRepository {
     await _requireNoPendingEnvoi(establishmentId, commandeId);
 
     final now = DateTime.now();
-    await (_database.update(_database.commandes)..where(
-          (c) =>
-              c.establishmentId.equals(establishmentId) &
-              c.id.equals(commandeId),
-        ))
-        .write(
-          CommandesCompanion(
-            statut: const Value(CommandeStatus.cloturee),
-            paymentMethod: Value(paymentMethod.value),
-            updatedAt: Value(now),
-            isDirty: const Value(true),
-          ),
-        );
+    await _database.transaction(() async {
+      // L'encaissement compte pour l'activité (session de caisse) ouverte.
+      final sessionId = await CaisseSessionStore.ensureOpenSession(
+        _database,
+        establishmentId,
+        memberId: actorMemberId,
+        now: now,
+      );
+      await (_database.update(_database.commandes)..where(
+            (c) =>
+                c.establishmentId.equals(establishmentId) &
+                c.id.equals(commandeId),
+          ))
+          .write(
+            CommandesCompanion(
+              statut: const Value(CommandeStatus.cloturee),
+              paymentMethod: Value(paymentMethod.value),
+              paidAt: Value(now),
+              caisseSessionId: Value(sessionId),
+              updatedAt: Value(now),
+              isDirty: const Value(true),
+            ),
+          );
+    });
   }
 
   @override
@@ -996,6 +1009,8 @@ class CommandeRepositoryImpl implements CommandeRepository {
       paymentMethod: row.paymentMethod == null
           ? null
           : CommandePaymentMethod.fromValue(row.paymentMethod),
+      paidAt: row.paidAt,
+      caisseSessionId: row.caisseSessionId,
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     );

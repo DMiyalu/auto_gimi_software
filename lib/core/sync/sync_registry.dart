@@ -22,6 +22,7 @@ final List<SyncAdapter> defaultSyncAdapters = [
   CommandeSyncAdapter(),
   LigneCommandeSyncAdapter(),
   CommandeEnvoiSyncAdapter(),
+  CaisseSessionSyncAdapter(),
 ];
 
 class ClientSyncAdapter implements SyncAdapter {
@@ -1010,6 +1011,8 @@ class CommandeSyncAdapter implements SyncAdapter {
           'context': row.contexte,
           'montantTotal': row.montantTotal,
           'paymentMethod': row.paymentMethod,
+          'paidAt': row.paidAt == null ? null : Timestamp.fromDate(row.paidAt!),
+          'caisseSessionId': row.caisseSessionId,
           'createdAt': Timestamp.fromDate(row.createdAt),
           'updatedAt': Timestamp.fromDate(row.updatedAt),
           'isDeleted': row.isDeleted,
@@ -1067,6 +1070,8 @@ class CommandeSyncAdapter implements SyncAdapter {
                   (data['montantTotal'] as num?)?.toDouble() ?? 0,
                 ),
                 paymentMethod: Value(data['paymentMethod'] as String?),
+                paidAt: Value(readFirestoreDate(data['paidAt'])),
+                caisseSessionId: Value(data['caisseSessionId'] as String?),
                 createdAt: Value(
                   readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
                 ),
@@ -1275,6 +1280,127 @@ class CommandeEnvoiSyncAdapter implements SyncAdapter {
                 ),
                 validatedAt: Value(readFirestoreDate(data['validatedAt'])),
                 printedAt: Value(readFirestoreDate(data['printedAt'])),
+                createdAt: Value(
+                  readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
+                ),
+                updatedAt: Value(remoteUpdatedAt),
+                isDeleted: Value(data['isDeleted'] as bool? ?? false),
+                isDirty: const Value(false),
+              ),
+            );
+      }
+    });
+    return maxSeen;
+  }
+}
+
+class CaisseSessionSyncAdapter implements SyncAdapter {
+  @override
+  String get firestoreCollection => 'caisse_sessions';
+
+  static Timestamp? _ts(DateTime? value) =>
+      value == null ? null : Timestamp.fromDate(value);
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> loadDirtyDocs(
+    AppDatabase db, {
+    required String establishmentId,
+    required int limit,
+  }) async {
+    final rows =
+        await (db.select(db.caisseSessions)
+              ..where(
+                (t) =>
+                    t.establishmentId.equals(establishmentId) &
+                    t.isDirty.equals(true),
+              )
+              ..limit(limit))
+            .get();
+    // `notifiedAt` est écrit uniquement par la Cloud Function de clôture :
+    // il n'est jamais poussé (écriture en merge).
+    return {
+      for (final row in rows)
+        row.id: {
+          'numero': row.numero,
+          'statut': row.statut,
+          'openedAt': Timestamp.fromDate(row.openedAt),
+          'openedByMemberId': row.openedByMemberId,
+          'closedAt': _ts(row.closedAt),
+          'closedByMemberId': row.closedByMemberId,
+          'montantTheorique': row.montantTheorique,
+          'montantDeclare': row.montantDeclare,
+          'ecart': row.ecart,
+          'nombreCommandes': row.nombreCommandes,
+          'detailParModeJson': row.detailParModeJson,
+          'note': row.note,
+          'createdAt': Timestamp.fromDate(row.createdAt),
+          'updatedAt': Timestamp.fromDate(row.updatedAt),
+          'isDeleted': row.isDeleted,
+        },
+    };
+  }
+
+  @override
+  Future<void> clearDirty(AppDatabase db, Iterable<String> ids) async {
+    await (db.update(db.caisseSessions)..where((t) => t.id.isIn(ids.toList())))
+        .write(const CaisseSessionsCompanion(isDirty: Value(false)));
+  }
+
+  @override
+  Future<DateTime?> applyRemoteDocs(
+    AppDatabase db,
+    String establishmentId,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    DateTime? maxSeen;
+    await db.transaction(() async {
+      for (final doc in docs) {
+        final data = doc.data();
+        final remoteUpdatedAt = readFirestoreDate(data['updatedAt']);
+        if (remoteUpdatedAt == null) continue;
+        if (maxSeen == null || remoteUpdatedAt.isAfter(maxSeen!)) {
+          maxSeen = remoteUpdatedAt;
+        }
+
+        final existing =
+            await (db.select(db.caisseSessions)..where(
+                  (t) =>
+                      t.establishmentId.equals(establishmentId) &
+                      t.id.equals(doc.id),
+                ))
+                .getSingleOrNull();
+        if (existing != null &&
+            existing.isDirty &&
+            !existing.updatedAt.isBefore(remoteUpdatedAt)) {
+          continue;
+        }
+
+        await db
+            .into(db.caisseSessions)
+            .insertOnConflictUpdate(
+              CaisseSessionsCompanion(
+                id: Value(doc.id),
+                establishmentId: Value(establishmentId),
+                numero: Value((data['numero'] as num?)?.toInt() ?? 1),
+                statut: Value(data['statut'] as String? ?? 'ouverte'),
+                openedAt: Value(
+                  readFirestoreDate(data['openedAt']) ?? remoteUpdatedAt,
+                ),
+                openedByMemberId: Value(data['openedByMemberId'] as String?),
+                closedAt: Value(readFirestoreDate(data['closedAt'])),
+                closedByMemberId: Value(data['closedByMemberId'] as String?),
+                montantTheorique: Value(
+                  (data['montantTheorique'] as num?)?.toDouble(),
+                ),
+                montantDeclare: Value(
+                  (data['montantDeclare'] as num?)?.toDouble(),
+                ),
+                ecart: Value((data['ecart'] as num?)?.toDouble()),
+                nombreCommandes: Value(
+                  (data['nombreCommandes'] as num?)?.toInt(),
+                ),
+                detailParModeJson: Value(data['detailParModeJson'] as String?),
+                note: Value(data['note'] as String?),
                 createdAt: Value(
                   readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
                 ),

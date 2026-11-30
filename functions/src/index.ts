@@ -2,6 +2,7 @@ import { initializeApp } from "firebase-admin/app";
 import { getFirestore } from "firebase-admin/firestore";
 import { onCall, HttpsError } from "firebase-functions/v2/https";
 import { onSchedule } from "firebase-functions/v2/scheduler";
+import { onDocumentWritten } from "firebase-functions/v2/firestore";
 import { setGlobalOptions } from "firebase-functions/v2/options";
 
 import {
@@ -10,6 +11,7 @@ import {
 } from "./phoneVerification";
 import { sendRestaurantReports } from "./reporting/sendReports";
 import { parseReportKind } from "./reporting/periods";
+import { notifyCaisseClosure, shouldNotify } from "./caisse/notifyClosure";
 
 initializeApp();
 setGlobalOptions({ region: "europe-west1" });
@@ -134,3 +136,27 @@ export const sendTestRestaurantReport = onCall(async (request) => {
 
   return result;
 });
+
+/**
+ * Clôture de caisse : notifie automatiquement le propriétaire (email ;
+ * d'autres canaux, comme WhatsApp, se branchent dans `closureNotifiers`).
+ */
+export const onCaisseSessionClosed = onDocumentWritten(
+  "establishments/{establishmentId}/caisse_sessions/{sessionId}",
+  async (event) => {
+    const before = event.data?.before.data();
+    const after = event.data?.after.data();
+    if (!shouldNotify(before, after) || !after) return;
+
+    const { results, errors } = await notifyCaisseClosure({
+      db,
+      establishmentId: event.params.establishmentId,
+      sessionId: event.params.sessionId,
+      data: after,
+    });
+    console.log("caisse closure notification", event.params, results);
+    if (errors.length > 0) {
+      console.error("caisse closure notification errors", errors);
+    }
+  },
+);

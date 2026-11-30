@@ -261,6 +261,13 @@ service cloud.firestore {
             'paiements'
           ];
       }
+
+      // Caisse : visible par toute l'équipe, ouverte/clôturée uniquement par
+      // la gestion (gérant ou propriétaire).
+      match /caisse_sessions/{sessionId} {
+        allow read: if isEstablishmentMember(establishmentId);
+        allow write: if canManageEstablishment(establishmentId);
+      }
     }
   }
 }

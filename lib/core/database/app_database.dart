@@ -5,6 +5,7 @@ import 'database_connection/connection.dart';
 import '../domain/enums.dart';
 import 'converters/enum_converters.dart';
 import 'tables/alertes_entretien_table.dart';
+import 'tables/caisse_sessions_table.dart';
 import 'tables/catalog_services_table.dart';
 import 'tables/categories_table.dart';
 import 'tables/clients_table.dart';
@@ -41,6 +42,7 @@ part 'app_database.g.dart';
     Commandes,
     LigneCommandes,
     CommandeEnvois,
+    CaisseSessions,
     Factures,
     Paiements,
     Inventaires,
@@ -59,7 +61,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 18;
+  int get schemaVersion => 19;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -112,6 +114,9 @@ class AppDatabase extends _$AppDatabase {
       if (from < 18) {
         await _createCommandeEnvoisTableIfMissing(m);
       }
+      if (from < 19) {
+        await _addCaisseSchema(m);
+      }
     },
     beforeOpen: (details) async {
       if (!details.wasCreated) {
@@ -119,6 +124,7 @@ class AppDatabase extends _$AppDatabase {
         await _ensureCatalogItemSchema(Migrator(this));
         await _createRoomTablesIfMissing(Migrator(this));
         await _createCommandeEnvoisTableIfMissing(Migrator(this));
+        await _createCaisseSessionsTableIfMissing(Migrator(this));
       }
     },
   );
@@ -144,6 +150,27 @@ class AppDatabase extends _$AppDatabase {
       "AND name = 'commande_envois'",
     ).get();
     if (existing.isEmpty) await m.createTable(commandeEnvois);
+  }
+
+  /// Caisse : table des sessions + rattachement des commandes payées.
+  Future<void> _addCaisseSchema(Migrator m) async {
+    await _createCaisseSessionsTableIfMissing(m);
+    final info = await customSelect('PRAGMA table_info(commandes)').get();
+    final columns = info.map((row) => row.read<String>('name')).toSet();
+    if (!columns.contains('paid_at')) {
+      await m.addColumn(commandes, commandes.paidAt);
+    }
+    if (!columns.contains('caisse_session_id')) {
+      await m.addColumn(commandes, commandes.caisseSessionId);
+    }
+  }
+
+  Future<void> _createCaisseSessionsTableIfMissing(Migrator m) async {
+    final existing = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name = 'caisse_sessions'",
+    ).get();
+    if (existing.isEmpty) await m.createTable(caisseSessions);
   }
 
   Future<void> _createProductTablesIfMissing(Migrator m) async {

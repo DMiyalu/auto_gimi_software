@@ -82,6 +82,8 @@ void main() {
         'context': 'Table 4',
         'montantTotal': 42.5,
         'paymentMethod': null,
+        'paidAt': null,
+        'caisseSessionId': null,
         'createdAt': Timestamp.fromDate(DateTime(2026, 1, 1)),
         'updatedAt': Timestamp.fromDate(DateTime(2026, 1, 2)),
         'isDeleted': false,
