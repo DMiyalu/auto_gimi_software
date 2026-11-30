@@ -8,6 +8,7 @@ import 'tables/alertes_entretien_table.dart';
 import 'tables/catalog_services_table.dart';
 import 'tables/categories_table.dart';
 import 'tables/clients_table.dart';
+import 'tables/commande_envois_table.dart';
 import 'tables/commandes_table.dart';
 import 'tables/factures_table.dart';
 import 'tables/inventaires_table.dart';
@@ -39,6 +40,7 @@ part 'app_database.g.dart';
     Rooms,
     Commandes,
     LigneCommandes,
+    CommandeEnvois,
     Factures,
     Paiements,
     Inventaires,
@@ -57,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 17;
+  int get schemaVersion => 18;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -107,12 +109,16 @@ class AppDatabase extends _$AppDatabase {
       if (from < 17) {
         await _createRoomTables(m);
       }
+      if (from < 18) {
+        await _createCommandeEnvoisTableIfMissing(m);
+      }
     },
     beforeOpen: (details) async {
       if (!details.wasCreated) {
         await _createProductTablesIfMissing(Migrator(this));
         await _ensureCatalogItemSchema(Migrator(this));
         await _createRoomTablesIfMissing(Migrator(this));
+        await _createCommandeEnvoisTableIfMissing(Migrator(this));
       }
     },
   );
@@ -130,6 +136,14 @@ class AppDatabase extends _$AppDatabase {
     if (!names.contains('rooms')) {
       await m.createTable(rooms);
     }
+  }
+
+  Future<void> _createCommandeEnvoisTableIfMissing(Migrator m) async {
+    final existing = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name = 'commande_envois'",
+    ).get();
+    if (existing.isEmpty) await m.createTable(commandeEnvois);
   }
 
   Future<void> _createProductTablesIfMissing(Migrator m) async {

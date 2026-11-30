@@ -30,8 +30,11 @@ import '../../../produits/domain/entities/produit_entity.dart';
 import '../../../produits/presentation/providers/produit_providers.dart';
 import '../../../shell/presentation/widgets/primary_bottom_navigation.dart';
 import '../../domain/entities/commande_entity.dart';
+import '../../domain/entities/commande_envoi_entity.dart';
 import '../../domain/entities/ligne_commande_entity.dart';
 import '../providers/commande_providers.dart';
+import '../utils/envoi_slip_print_flow.dart';
+import '../widgets/commande_envois_tab.dart';
 
 class CommandeDetailScreen extends ConsumerStatefulWidget {
   const CommandeDetailScreen({super.key, required this.commandeId});
@@ -44,7 +47,8 @@ class CommandeDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
-  int _tabIndex = 0;
+  /// 0 = Commandes (envois), 1 = Produits, 2 = Détails.
+  int _tabIndex = 1;
   late final ConfettiController _confettiController;
   late final AudioPlayer _paymentSoundPlayer;
 
@@ -75,6 +79,12 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
         .watch(currentEstablishmentProvider)
         .valueOrNull
         ?.category;
+    final canReduce = ref.watch(canReduceOrCancelOrderProvider);
+    final canCollect = ref.watch(canCollectPaymentProvider);
+    final envois =
+        ref.watch(commandeEnvoisProvider(widget.commandeId)).valueOrNull ??
+        const <CommandeEnvoiEntity>[];
+    final pendingCount = envois.where((e) => e.isPending).length;
 
     ref.listen(commandeControllerProvider, (_, next) {
       if (next.hasError && mounted) {
@@ -110,6 +120,7 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
                     _ActionsBar(
                       commande: item,
                       canPrint: printerCanPrint,
+                      canCollectPayment: canCollect,
                       onPrint: () => _printInvoice(item),
                       onConfigurePrinter: () =>
                           context.push(Routes.printerSettings),
@@ -130,41 +141,75 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
                           : context.go(Routes.dashboard),
                       onMore: () => _showActionsSheet(context, item),
                       onPrint: () => _printInvoice(item),
-                      onCollectPayment: () => _collectPayment(item),
+                      onCollectPayment: canCollect
+                          ? () => _collectPayment(item)
+                          : null,
                     ),
                     _SegmentedTabs(
                       selectedIndex: _tabIndex,
+                      pendingCount: pendingCount,
                       onChanged: (index) => setState(() => _tabIndex = index),
                     ),
                     Expanded(
                       child: IndexedStack(
                         index: _tabIndex,
                         children: [
+                          CommandeEnvoisTab(
+                            commande: item,
+                            isLoading: state.isLoading,
+                            onValidate: (envoi) => _validateEnvoi(envoi, item),
+                            onReject: _rejectEnvoi,
+                            onReprint: (envoi) => printEnvoiSlip(
+                              context,
+                              ref,
+                              envoi: envoi,
+                              commande: item,
+                            ),
+                          ),
                           _ProductsTab(
                             lines: lines,
                             totalLineCount: lines.length,
+                            pendingCount: pendingCount,
+                            onViewPending: () => setState(() => _tabIndex = 0),
                             isCanceled: isCanceled,
                             isLoading: state.isLoading,
                             onAddProduct: () =>
                                 _onAddProductPressed(context, item),
-                            onIncrement: (line) => ref
-                                .read(commandeControllerProvider.notifier)
-                                .addProduitLine(
-                                  commandeId: widget.commandeId,
-                                  produitId: line.produitId,
-                                ),
-                            onDecrement: (line) => ref
-                                .read(commandeControllerProvider.notifier)
-                                .decrementLine(lineId: line.id),
-                            onRemove: (line) => ref
-                                .read(commandeControllerProvider.notifier)
-                                .removeLine(lineId: line.id),
+                            onIncrement: (line) async {
+                              final envoi = await ref
+                                  .read(commandeControllerProvider.notifier)
+                                  .addProduitLine(
+                                    commandeId: widget.commandeId,
+                                    produitId: line.produitId,
+                                  );
+                              await _afterEnvoi(envoi, item);
+                            },
+                            onDecrement: canReduce
+                                ? (line) async {
+                                    final envoi = await ref
+                                        .read(
+                                          commandeControllerProvider.notifier,
+                                        )
+                                        .decrementLine(lineId: line.id);
+                                    await _afterEnvoi(envoi, item);
+                                  }
+                                : null,
+                            onRemove: canReduce
+                                ? (line) async {
+                                    final envoi = await ref
+                                        .read(
+                                          commandeControllerProvider.notifier,
+                                        )
+                                        .removeLine(lineId: line.id);
+                                    await _afterEnvoi(envoi, item);
+                                  }
+                                : null,
                           ),
                           _DetailsTab(
                             commande: item,
                             lines: lines,
                             isCanceled: isCanceled,
-                            onViewProducts: () => setState(() => _tabIndex = 0),
+                            onViewProducts: () => setState(() => _tabIndex = 1),
                           ),
                         ],
                       ),
@@ -229,8 +274,106 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
       isScrollControlled: true,
       backgroundColor: Colors.white,
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.sheetRadius),
-      builder: (_) => _AddProductSheet(commandeId: widget.commandeId),
+      builder: (_) => _AddProductSheet(
+        commandeId: widget.commandeId,
+        onEnvoiCreated: (envoi) async {
+          final commande = ref
+              .read(commandeProvider(widget.commandeId))
+              .valueOrNull;
+          if (commande != null) await _afterEnvoi(envoi, commande);
+        },
+      ),
     );
+  }
+
+  /// Après un envoi : imprime le bon s'il est validé (gérant), sinon informe
+  /// l'agent que sa demande attend la validation du gérant.
+  Future<void> _afterEnvoi(
+    CommandeEnvoiEntity? envoi,
+    CommandeEntity commande,
+  ) async {
+    if (envoi == null || !mounted) return;
+    if (envoi.isPending) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(
+              'Envoi n°${envoi.number} transmis au gérant pour validation.',
+            ),
+          ),
+        );
+      return;
+    }
+    await printEnvoiSlip(context, ref, envoi: envoi, commande: commande);
+  }
+
+  Future<void> _validateEnvoi(
+    CommandeEnvoiEntity envoi,
+    CommandeEntity commande,
+  ) async {
+    final validated = await ref
+        .read(commandeControllerProvider.notifier)
+        .validateEnvoi(envoiId: envoi.id);
+    if (validated == null || !mounted) return;
+    await printEnvoiSlip(context, ref, envoi: validated, commande: commande);
+  }
+
+  Future<void> _rejectEnvoi(CommandeEnvoiEntity envoi) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text('Rejeter l’envoi n°${envoi.number} ?'),
+        content: const Text(
+          'Les produits de cet envoi ne seront pas ajoutés à la commande.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.zuriRed),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Rejeter'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    await ref
+        .read(commandeControllerProvider.notifier)
+        .rejectEnvoi(envoiId: envoi.id);
+  }
+
+  Future<void> _cancelCommande(CommandeEntity commande) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Annuler la commande ?'),
+        content: const Text(
+          'Les produits seront remis en stock et un bon d’annulation sera '
+          'imprimé.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Retour'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.zuriRed),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Annuler la commande'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    final envoi = await ref
+        .read(commandeControllerProvider.notifier)
+        .cancelCommande(commandeId: commande.id);
+    if (envoi == null || !mounted) return;
+    await printEnvoiSlip(context, ref, envoi: envoi, commande: commande);
   }
 
   Future<void> _printInvoice(CommandeEntity commande) async {
@@ -318,9 +461,11 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
           .catchError((_) {}),
     );
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Paiement encaissé — commande clôturée.')),
-    );
+    ScaffoldMessenger.of(context)
+      ..clearSnackBars()
+      ..showSnackBar(
+        const SnackBar(content: Text('Paiement encaissé — commande clôturée.')),
+      );
   }
 
   void _showActionsSheet(BuildContext context, CommandeEntity commande) {
@@ -343,7 +488,8 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
                     _printInvoice(commande);
                   },
                 ),
-                if (commande.canCollectPayment)
+                if (commande.canCollectPayment &&
+                    ref.read(canCollectPaymentProvider))
                   ListTile(
                     leading: const Icon(Icons.payments_outlined),
                     title: const Text('Encaisser le paiement'),
@@ -352,7 +498,8 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
                       _collectPayment(commande);
                     },
                   ),
-                if (commande.canBeCanceled)
+                if (commande.canBeCanceled &&
+                    ref.read(canReduceOrCancelOrderProvider))
                   ListTile(
                     leading: const Icon(
                       Icons.cancel_outlined,
@@ -361,9 +508,7 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
                     title: const Text('Annuler la commande'),
                     onTap: () {
                       Navigator.of(sheetContext).pop();
-                      ref
-                          .read(commandeControllerProvider.notifier)
-                          .cancelCommande(commandeId: widget.commandeId);
+                      _cancelCommande(commande);
                     },
                   ),
               ],
@@ -390,7 +535,7 @@ class _DetailHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onMore;
   final VoidCallback onPrint;
-  final VoidCallback onCollectPayment;
+  final VoidCallback? onCollectPayment;
 
   @override
   Widget build(BuildContext context) {
@@ -454,11 +599,11 @@ class _DetailHeader extends StatelessWidget {
             onTap: onPrint,
             iconSize: 30,
           ),
-          if (commande.canCollectPayment) ...[
+          if (commande.canCollectPayment && onCollectPayment != null) ...[
             const SizedBox(width: 14),
             _CircleActionButton(
               icon: Icons.payments_outlined,
-              onTap: onCollectPayment,
+              onTap: onCollectPayment!,
               iconSize: 30,
             ),
           ],
@@ -493,10 +638,15 @@ class _DetailHeader extends StatelessWidget {
 }
 
 class _SegmentedTabs extends StatelessWidget {
-  const _SegmentedTabs({required this.selectedIndex, required this.onChanged});
+  const _SegmentedTabs({
+    required this.selectedIndex,
+    required this.onChanged,
+    this.pendingCount = 0,
+  });
 
   final int selectedIndex;
   final ValueChanged<int> onChanged;
+  final int pendingCount;
 
   @override
   Widget build(BuildContext context) {
@@ -512,14 +662,20 @@ class _SegmentedTabs extends StatelessWidget {
         child: Row(
           children: [
             _TabButton(
-              label: 'Produits',
+              label: 'Commandes',
               selected: selectedIndex == 0,
+              badgeCount: pendingCount,
               onTap: () => onChanged(0),
             ),
             _TabButton(
-              label: 'Détails',
+              label: 'Produits',
               selected: selectedIndex == 1,
               onTap: () => onChanged(1),
+            ),
+            _TabButton(
+              label: 'Détails',
+              selected: selectedIndex == 2,
+              onTap: () => onChanged(2),
             ),
           ],
         ),
@@ -533,11 +689,13 @@ class _TabButton extends StatelessWidget {
     required this.label,
     required this.selected,
     required this.onTap,
+    this.badgeCount = 0,
   });
 
   final String label;
   final bool selected;
   final VoidCallback onTap;
+  final int badgeCount;
 
   @override
   Widget build(BuildContext context) {
@@ -549,13 +707,39 @@ class _TabButton extends StatelessWidget {
           alignment: Alignment.bottomCenter,
           children: [
             Center(
-              child: Text(
-                label,
-                style: TextStyle(
-                  color: selected ? AppColors.zuriRed : const Color(0xFF8A90A5),
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: selected
+                            ? AppColors.zuriRed
+                            : const Color(0xFF8A90A5),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  if (badgeCount > 0) ...[
+                    const SizedBox(width: 6),
+                    CircleAvatar(
+                      radius: 10,
+                      backgroundColor: const Color(0xFFFF8A00),
+                      child: Text(
+                        '$badgeCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
             AnimatedOpacity(
@@ -578,6 +762,8 @@ class _ProductsTab extends StatelessWidget {
   const _ProductsTab({
     required this.lines,
     required this.totalLineCount,
+    this.pendingCount = 0,
+    this.onViewPending,
     required this.isCanceled,
     required this.isLoading,
     required this.onAddProduct,
@@ -588,12 +774,16 @@ class _ProductsTab extends StatelessWidget {
 
   final List<LigneCommandeEntity> lines;
   final int totalLineCount;
+  final int pendingCount;
+  final VoidCallback? onViewPending;
   final bool isCanceled;
   final bool isLoading;
   final VoidCallback onAddProduct;
   final ValueChanged<LigneCommandeEntity> onIncrement;
-  final ValueChanged<LigneCommandeEntity> onDecrement;
-  final ValueChanged<LigneCommandeEntity> onRemove;
+
+  /// `null` : réduction réservée au gérant (agent connecté).
+  final ValueChanged<LigneCommandeEntity>? onDecrement;
+  final ValueChanged<LigneCommandeEntity>? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -668,6 +858,31 @@ class _ProductsTab extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 18),
+        if (pendingCount > 0) ...[
+          Material(
+            color: const Color(0xFFFF8A00).withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            child: ListTile(
+              dense: true,
+              leading: const Icon(
+                Icons.hourglass_top_rounded,
+                color: Color(0xFFFF8A00),
+              ),
+              title: Text(
+                pendingCount == 1
+                    ? '1 envoi en attente de validation'
+                    : '$pendingCount envois en attente de validation',
+                style: const TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text(
+                'Les produits apparaîtront ici une fois validés par le gérant.',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: onViewPending,
+            ),
+          ),
+          const SizedBox(height: 18),
+        ],
         if (isCanceled) ...[
           const Text(
             'Commande annulée : les produits ont été remis en stock.',
@@ -707,8 +922,8 @@ class _LineListCard extends StatelessWidget {
   final bool isCanceled;
   final bool isLoading;
   final ValueChanged<LigneCommandeEntity> onIncrement;
-  final ValueChanged<LigneCommandeEntity> onDecrement;
-  final ValueChanged<LigneCommandeEntity> onRemove;
+  final ValueChanged<LigneCommandeEntity>? onDecrement;
+  final ValueChanged<LigneCommandeEntity>? onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -729,8 +944,12 @@ class _LineListCard extends StatelessWidget {
                 isCanceled: isCanceled,
                 isLoading: isLoading,
                 onIncrement: () => onIncrement(lines[index]),
-                onDecrement: () => onDecrement(lines[index]),
-                onRemove: () => onRemove(lines[index]),
+                onDecrement: onDecrement == null
+                    ? null
+                    : () => onDecrement!(lines[index]),
+                onRemove: onRemove == null
+                    ? null
+                    : () => onRemove!(lines[index]),
               ),
               if (index < lines.length - 1)
                 const Divider(height: 1, color: AppColors.borderSubtle),
@@ -755,8 +974,10 @@ class _ProductLineTile extends StatelessWidget {
   final bool isCanceled;
   final bool isLoading;
   final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
-  final VoidCallback onRemove;
+
+  /// `null` pour un agent : seule la gestion peut réduire / retirer.
+  final VoidCallback? onDecrement;
+  final VoidCallback? onRemove;
 
   static final _amountFormat = NumberFormat('#,##0', 'fr');
 
@@ -783,7 +1004,7 @@ class _ProductLineTile extends StatelessWidget {
         ],
       ),
     );
-    if (confirmed == true) onRemove();
+    if (confirmed == true) onRemove?.call();
   }
 
   @override
@@ -824,7 +1045,7 @@ class _ProductLineTile extends StatelessWidget {
                       onIncrement: onIncrement,
                       onDecrement: onDecrement,
                     ),
-                    if (!isCanceled)
+                    if (!isCanceled && onRemove != null)
                       IconButton(
                         tooltip: 'Retirer',
                         visualDensity: VisualDensity.compact,
@@ -934,7 +1155,7 @@ class _QuantityStepper extends StatelessWidget {
   final int quantity;
   final bool disabled;
   final VoidCallback onIncrement;
-  final VoidCallback onDecrement;
+  final VoidCallback? onDecrement;
 
   @override
   Widget build(BuildContext context) {
@@ -1041,6 +1262,7 @@ class _ActionsBar extends StatelessWidget {
   const _ActionsBar({
     required this.commande,
     required this.canPrint,
+    this.canCollectPayment = true,
     required this.onPrint,
     required this.onConfigurePrinter,
     required this.onCollectPayment,
@@ -1048,6 +1270,9 @@ class _ActionsBar extends StatelessWidget {
 
   final CommandeEntity commande;
   final bool canPrint;
+
+  /// Encaissement réservé au gérant / propriétaire.
+  final bool canCollectPayment;
   final VoidCallback onPrint;
   final VoidCallback onConfigurePrinter;
   final VoidCallback onCollectPayment;
@@ -1133,7 +1358,7 @@ class _ActionsBar extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (commande.canCollectPayment) ...[
+                if (commande.canCollectPayment && canCollectPayment) ...[
                   const SizedBox(width: 10),
                   Expanded(
                     child: SizedBox(
@@ -2445,9 +2670,10 @@ class _ArticlesSummaryCard extends StatelessWidget {
 }
 
 class _AddProductSheet extends ConsumerStatefulWidget {
-  const _AddProductSheet({required this.commandeId});
+  const _AddProductSheet({required this.commandeId, this.onEnvoiCreated});
 
   final String commandeId;
+  final Future<void> Function(CommandeEnvoiEntity envoi)? onEnvoiCreated;
 
   @override
   ConsumerState<_AddProductSheet> createState() => _AddProductSheetState();
@@ -2467,20 +2693,21 @@ class _AddProductSheetState extends ConsumerState<_AddProductSheet> {
 
   Future<void> _submit() async {
     if (_selectedQuantities.isEmpty) return;
-    final controller = ref.read(commandeControllerProvider.notifier);
-
-    for (final entry in _selectedQuantities.entries) {
-      await controller.addProduitLine(
-        commandeId: widget.commandeId,
-        produitId: entry.key,
-        quantity: entry.value,
-      );
-      if (ref.read(commandeControllerProvider).hasError) break;
-    }
+    final envoi = await ref
+        .read(commandeControllerProvider.notifier)
+        .submitEnvoi(
+          commandeId: widget.commandeId,
+          requests: [
+            for (final entry in _selectedQuantities.entries)
+              CommandeEnvoiRequest(produitId: entry.key, quantity: entry.value),
+          ],
+        );
 
     if (!mounted) return;
     final state = ref.read(commandeControllerProvider);
-    if (!state.hasError) Navigator.of(context).pop();
+    if (state.hasError || envoi == null) return;
+    Navigator.of(context).pop();
+    await widget.onEnvoiCreated?.call(envoi);
   }
 
   @override

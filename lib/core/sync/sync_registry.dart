@@ -21,6 +21,7 @@ final List<SyncAdapter> defaultSyncAdapters = [
   LignePrestationSyncAdapter(),
   CommandeSyncAdapter(),
   LigneCommandeSyncAdapter(),
+  CommandeEnvoiSyncAdapter(),
 ];
 
 class ClientSyncAdapter implements SyncAdapter {
@@ -1166,6 +1167,114 @@ class LigneCommandeSyncAdapter implements SyncAdapter {
                 montantLigne: Value(
                   (data['montantLigne'] as num?)?.toDouble() ?? 0,
                 ),
+                createdAt: Value(
+                  readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
+                ),
+                updatedAt: Value(remoteUpdatedAt),
+                isDeleted: Value(data['isDeleted'] as bool? ?? false),
+                isDirty: const Value(false),
+              ),
+            );
+      }
+    });
+    return maxSeen;
+  }
+}
+
+class CommandeEnvoiSyncAdapter implements SyncAdapter {
+  @override
+  String get firestoreCollection => 'commande_envois';
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> loadDirtyDocs(
+    AppDatabase db, {
+    required String establishmentId,
+    required int limit,
+  }) async {
+    final rows =
+        await (db.select(db.commandeEnvois)
+              ..where(
+                (t) =>
+                    t.establishmentId.equals(establishmentId) &
+                    t.isDirty.equals(true),
+              )
+              ..limit(limit))
+            .get();
+    return {
+      for (final row in rows)
+        row.id: {
+          'commandeId': row.commandeId,
+          'numero': row.numero,
+          'type': row.type,
+          'statut': row.statut,
+          'itemsJson': row.itemsJson,
+          'createdByMemberId': row.createdByMemberId,
+          'validatedByMemberId': row.validatedByMemberId,
+          'validatedAt': row.validatedAt == null
+              ? null
+              : Timestamp.fromDate(row.validatedAt!),
+          'printedAt': row.printedAt == null
+              ? null
+              : Timestamp.fromDate(row.printedAt!),
+          'createdAt': Timestamp.fromDate(row.createdAt),
+          'updatedAt': Timestamp.fromDate(row.updatedAt),
+          'isDeleted': row.isDeleted,
+        },
+    };
+  }
+
+  @override
+  Future<void> clearDirty(AppDatabase db, Iterable<String> ids) async {
+    await (db.update(db.commandeEnvois)..where((t) => t.id.isIn(ids.toList())))
+        .write(const CommandeEnvoisCompanion(isDirty: Value(false)));
+  }
+
+  @override
+  Future<DateTime?> applyRemoteDocs(
+    AppDatabase db,
+    String establishmentId,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    DateTime? maxSeen;
+    await db.transaction(() async {
+      for (final doc in docs) {
+        final data = doc.data();
+        final remoteUpdatedAt = readFirestoreDate(data['updatedAt']);
+        if (remoteUpdatedAt == null) continue;
+        if (maxSeen == null || remoteUpdatedAt.isAfter(maxSeen!)) {
+          maxSeen = remoteUpdatedAt;
+        }
+
+        final existing =
+            await (db.select(db.commandeEnvois)..where(
+                  (t) =>
+                      t.establishmentId.equals(establishmentId) &
+                      t.id.equals(doc.id),
+                ))
+                .getSingleOrNull();
+        if (existing != null &&
+            existing.isDirty &&
+            !existing.updatedAt.isBefore(remoteUpdatedAt)) {
+          continue;
+        }
+
+        await db
+            .into(db.commandeEnvois)
+            .insertOnConflictUpdate(
+              CommandeEnvoisCompanion(
+                id: Value(doc.id),
+                establishmentId: Value(establishmentId),
+                commandeId: Value(data['commandeId'] as String? ?? ''),
+                numero: Value((data['numero'] as num?)?.toInt() ?? 1),
+                type: Value(data['type'] as String? ?? 'ajout'),
+                statut: Value(data['statut'] as String? ?? 'en_attente'),
+                itemsJson: Value(data['itemsJson'] as String? ?? '[]'),
+                createdByMemberId: Value(data['createdByMemberId'] as String?),
+                validatedByMemberId: Value(
+                  data['validatedByMemberId'] as String?,
+                ),
+                validatedAt: Value(readFirestoreDate(data['validatedAt'])),
+                printedAt: Value(readFirestoreDate(data['printedAt'])),
                 createdAt: Value(
                   readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
                 ),

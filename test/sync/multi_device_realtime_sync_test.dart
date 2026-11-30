@@ -71,6 +71,9 @@ Future<_Device> _createDevice(FakeFirebaseFirestore sharedFirestore) async {
       databaseProvider.overrideWithValue(database),
       firestoreProvider.overrideWithValue(sharedFirestore),
       canCreateActivitiesProvider.overrideWithValue(true),
+      activeEstablishmentRoleProvider.overrideWithValue(
+        EstablishmentRole.manager,
+      ),
     ],
   );
   // Maintient AutoSyncCoordinator vivant pour toute la durée du test, comme

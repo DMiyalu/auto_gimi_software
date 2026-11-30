@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:auto_mobile_software/core/database/app_database.dart';
 import 'package:auto_mobile_software/core/domain/app_currency.dart';
 import 'package:auto_mobile_software/core/domain/business_category.dart';
@@ -63,6 +64,9 @@ Future<void> _pump(WidgetTester tester, AppDatabase database) async {
         // défaut et bloque silencieusement toute mutation passant par le
         // controller (createCommande, addProduitLine, registerPayment...).
         canCreateActivitiesProvider.overrideWithValue(true),
+        activeEstablishmentRoleProvider.overrideWithValue(
+          EstablishmentRole.manager,
+        ),
       ],
       child: MaterialApp.router(
         localizationsDelegates: const [

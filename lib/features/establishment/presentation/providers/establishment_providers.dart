@@ -89,6 +89,33 @@ final canConfigureEstablishmentProvider = Provider<bool>((ref) {
       false;
 });
 
+final canValidateOrderLinesProvider = Provider<bool>((ref) {
+  return ref.watch(activeEstablishmentRoleProvider)?.canValidateOrderLines ??
+      false;
+});
+
+final canReduceOrCancelOrderProvider = Provider<bool>((ref) {
+  return ref.watch(activeEstablishmentRoleProvider)?.canReduceOrCancelOrder ??
+      false;
+});
+
+final canCollectPaymentProvider = Provider<bool>((ref) {
+  return ref.watch(activeEstablishmentRoleProvider)?.canCollectPayment ?? false;
+});
+
+final canManageCaisseProvider = Provider<bool>((ref) {
+  return ref.watch(activeEstablishmentRoleProvider)?.canManageCaisse ?? false;
+});
+
+final canAccessPilotageProvider = Provider<bool>((ref) {
+  return ref.watch(activeEstablishmentRoleProvider)?.canAccessPilotage ?? false;
+});
+
+/// Uid de l'utilisateur connecté (auteur des envois, serveur par défaut).
+final currentMemberIdProvider = Provider<String?>((ref) {
+  return ref.watch(authStateProvider).valueOrNull?.uid;
+});
+
 final establishmentMembersProvider = StreamProvider<List<EstablishmentMember>>((
   ref,
 ) {

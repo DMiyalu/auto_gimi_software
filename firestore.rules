@@ -257,7 +257,8 @@ service cloud.firestore {
             'room_categories', 'rooms',
             'prestations', 'ventes', 'jetons',
             'alertes', 'notifications',
-            'commandes', 'ligne_commandes', 'factures', 'paiements'
+            'commandes', 'ligne_commandes', 'commande_envois', 'factures',
+            'paiements'
           ];
       }
     }

@@ -6554,6 +6554,888 @@ class LigneCommandesCompanion extends UpdateCompanion<LigneCommande> {
   }
 }
 
+class $CommandeEnvoisTable extends CommandeEnvois
+    with TableInfo<$CommandeEnvoisTable, CommandeEnvoi> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CommandeEnvoisTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _establishmentIdMeta = const VerificationMeta(
+    'establishmentId',
+  );
+  @override
+  late final GeneratedColumn<String> establishmentId = GeneratedColumn<String>(
+    'establishment_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _commandeIdMeta = const VerificationMeta(
+    'commandeId',
+  );
+  @override
+  late final GeneratedColumn<String> commandeId = GeneratedColumn<String>(
+    'commande_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES commandes (id)',
+    ),
+  );
+  static const VerificationMeta _numeroMeta = const VerificationMeta('numero');
+  @override
+  late final GeneratedColumn<int> numero = GeneratedColumn<int>(
+    'numero',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _typeMeta = const VerificationMeta('type');
+  @override
+  late final GeneratedColumn<String> type = GeneratedColumn<String>(
+    'type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('ajout'),
+  );
+  static const VerificationMeta _statutMeta = const VerificationMeta('statut');
+  @override
+  late final GeneratedColumn<String> statut = GeneratedColumn<String>(
+    'statut',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('en_attente'),
+  );
+  static const VerificationMeta _itemsJsonMeta = const VerificationMeta(
+    'itemsJson',
+  );
+  @override
+  late final GeneratedColumn<String> itemsJson = GeneratedColumn<String>(
+    'items_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  static const VerificationMeta _createdByMemberIdMeta = const VerificationMeta(
+    'createdByMemberId',
+  );
+  @override
+  late final GeneratedColumn<String> createdByMemberId =
+      GeneratedColumn<String>(
+        'created_by_member_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _validatedByMemberIdMeta =
+      const VerificationMeta('validatedByMemberId');
+  @override
+  late final GeneratedColumn<String> validatedByMemberId =
+      GeneratedColumn<String>(
+        'validated_by_member_id',
+        aliasedName,
+        true,
+        type: DriftSqlType.string,
+        requiredDuringInsert: false,
+      );
+  static const VerificationMeta _validatedAtMeta = const VerificationMeta(
+    'validatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> validatedAt = GeneratedColumn<DateTime>(
+    'validated_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _printedAtMeta = const VerificationMeta(
+    'printedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> printedAt = GeneratedColumn<DateTime>(
+    'printed_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _isDeletedMeta = const VerificationMeta(
+    'isDeleted',
+  );
+  @override
+  late final GeneratedColumn<bool> isDeleted = GeneratedColumn<bool>(
+    'is_deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_deleted" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  static const VerificationMeta _isDirtyMeta = const VerificationMeta(
+    'isDirty',
+  );
+  @override
+  late final GeneratedColumn<bool> isDirty = GeneratedColumn<bool>(
+    'is_dirty',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_dirty" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    establishmentId,
+    commandeId,
+    numero,
+    type,
+    statut,
+    itemsJson,
+    createdByMemberId,
+    validatedByMemberId,
+    validatedAt,
+    printedAt,
+    createdAt,
+    updatedAt,
+    isDeleted,
+    isDirty,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'commande_envois';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CommandeEnvoi> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('establishment_id')) {
+      context.handle(
+        _establishmentIdMeta,
+        establishmentId.isAcceptableOrUnknown(
+          data['establishment_id']!,
+          _establishmentIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('commande_id')) {
+      context.handle(
+        _commandeIdMeta,
+        commandeId.isAcceptableOrUnknown(data['commande_id']!, _commandeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_commandeIdMeta);
+    }
+    if (data.containsKey('numero')) {
+      context.handle(
+        _numeroMeta,
+        numero.isAcceptableOrUnknown(data['numero']!, _numeroMeta),
+      );
+    }
+    if (data.containsKey('type')) {
+      context.handle(
+        _typeMeta,
+        type.isAcceptableOrUnknown(data['type']!, _typeMeta),
+      );
+    }
+    if (data.containsKey('statut')) {
+      context.handle(
+        _statutMeta,
+        statut.isAcceptableOrUnknown(data['statut']!, _statutMeta),
+      );
+    }
+    if (data.containsKey('items_json')) {
+      context.handle(
+        _itemsJsonMeta,
+        itemsJson.isAcceptableOrUnknown(data['items_json']!, _itemsJsonMeta),
+      );
+    }
+    if (data.containsKey('created_by_member_id')) {
+      context.handle(
+        _createdByMemberIdMeta,
+        createdByMemberId.isAcceptableOrUnknown(
+          data['created_by_member_id']!,
+          _createdByMemberIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('validated_by_member_id')) {
+      context.handle(
+        _validatedByMemberIdMeta,
+        validatedByMemberId.isAcceptableOrUnknown(
+          data['validated_by_member_id']!,
+          _validatedByMemberIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('validated_at')) {
+      context.handle(
+        _validatedAtMeta,
+        validatedAt.isAcceptableOrUnknown(
+          data['validated_at']!,
+          _validatedAtMeta,
+        ),
+      );
+    }
+    if (data.containsKey('printed_at')) {
+      context.handle(
+        _printedAtMeta,
+        printedAt.isAcceptableOrUnknown(data['printed_at']!, _printedAtMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    if (data.containsKey('is_deleted')) {
+      context.handle(
+        _isDeletedMeta,
+        isDeleted.isAcceptableOrUnknown(data['is_deleted']!, _isDeletedMeta),
+      );
+    }
+    if (data.containsKey('is_dirty')) {
+      context.handle(
+        _isDirtyMeta,
+        isDirty.isAcceptableOrUnknown(data['is_dirty']!, _isDirtyMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CommandeEnvoi map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CommandeEnvoi(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      establishmentId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}establishment_id'],
+      )!,
+      commandeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}commande_id'],
+      )!,
+      numero: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}numero'],
+      )!,
+      type: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}type'],
+      )!,
+      statut: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}statut'],
+      )!,
+      itemsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}items_json'],
+      )!,
+      createdByMemberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}created_by_member_id'],
+      ),
+      validatedByMemberId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}validated_by_member_id'],
+      ),
+      validatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}validated_at'],
+      ),
+      printedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}printed_at'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+      isDeleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_deleted'],
+      )!,
+      isDirty: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_dirty'],
+      )!,
+    );
+  }
+
+  @override
+  $CommandeEnvoisTable createAlias(String alias) {
+    return $CommandeEnvoisTable(attachedDatabase, alias);
+  }
+}
+
+class CommandeEnvoi extends DataClass implements Insertable<CommandeEnvoi> {
+  final String id;
+  final String establishmentId;
+  final String commandeId;
+  final int numero;
+
+  /// `ajout` | `modification` | `annulation`.
+  final String type;
+
+  /// `en_attente` | `validee` | `rejetee`.
+  final String statut;
+
+  /// JSON : `[{produitId, libelle, quantite, prixUnitaire}]`. La quantité est
+  /// signée (négative pour une réduction ou une annulation).
+  final String itemsJson;
+  final String? createdByMemberId;
+  final String? validatedByMemberId;
+  final DateTime? validatedAt;
+  final DateTime? printedAt;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  final bool isDeleted;
+  final bool isDirty;
+  const CommandeEnvoi({
+    required this.id,
+    required this.establishmentId,
+    required this.commandeId,
+    required this.numero,
+    required this.type,
+    required this.statut,
+    required this.itemsJson,
+    this.createdByMemberId,
+    this.validatedByMemberId,
+    this.validatedAt,
+    this.printedAt,
+    required this.createdAt,
+    required this.updatedAt,
+    required this.isDeleted,
+    required this.isDirty,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['establishment_id'] = Variable<String>(establishmentId);
+    map['commande_id'] = Variable<String>(commandeId);
+    map['numero'] = Variable<int>(numero);
+    map['type'] = Variable<String>(type);
+    map['statut'] = Variable<String>(statut);
+    map['items_json'] = Variable<String>(itemsJson);
+    if (!nullToAbsent || createdByMemberId != null) {
+      map['created_by_member_id'] = Variable<String>(createdByMemberId);
+    }
+    if (!nullToAbsent || validatedByMemberId != null) {
+      map['validated_by_member_id'] = Variable<String>(validatedByMemberId);
+    }
+    if (!nullToAbsent || validatedAt != null) {
+      map['validated_at'] = Variable<DateTime>(validatedAt);
+    }
+    if (!nullToAbsent || printedAt != null) {
+      map['printed_at'] = Variable<DateTime>(printedAt);
+    }
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    map['is_deleted'] = Variable<bool>(isDeleted);
+    map['is_dirty'] = Variable<bool>(isDirty);
+    return map;
+  }
+
+  CommandeEnvoisCompanion toCompanion(bool nullToAbsent) {
+    return CommandeEnvoisCompanion(
+      id: Value(id),
+      establishmentId: Value(establishmentId),
+      commandeId: Value(commandeId),
+      numero: Value(numero),
+      type: Value(type),
+      statut: Value(statut),
+      itemsJson: Value(itemsJson),
+      createdByMemberId: createdByMemberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(createdByMemberId),
+      validatedByMemberId: validatedByMemberId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validatedByMemberId),
+      validatedAt: validatedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(validatedAt),
+      printedAt: printedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(printedAt),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+      isDeleted: Value(isDeleted),
+      isDirty: Value(isDirty),
+    );
+  }
+
+  factory CommandeEnvoi.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CommandeEnvoi(
+      id: serializer.fromJson<String>(json['id']),
+      establishmentId: serializer.fromJson<String>(json['establishmentId']),
+      commandeId: serializer.fromJson<String>(json['commandeId']),
+      numero: serializer.fromJson<int>(json['numero']),
+      type: serializer.fromJson<String>(json['type']),
+      statut: serializer.fromJson<String>(json['statut']),
+      itemsJson: serializer.fromJson<String>(json['itemsJson']),
+      createdByMemberId: serializer.fromJson<String?>(
+        json['createdByMemberId'],
+      ),
+      validatedByMemberId: serializer.fromJson<String?>(
+        json['validatedByMemberId'],
+      ),
+      validatedAt: serializer.fromJson<DateTime?>(json['validatedAt']),
+      printedAt: serializer.fromJson<DateTime?>(json['printedAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+      isDeleted: serializer.fromJson<bool>(json['isDeleted']),
+      isDirty: serializer.fromJson<bool>(json['isDirty']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'establishmentId': serializer.toJson<String>(establishmentId),
+      'commandeId': serializer.toJson<String>(commandeId),
+      'numero': serializer.toJson<int>(numero),
+      'type': serializer.toJson<String>(type),
+      'statut': serializer.toJson<String>(statut),
+      'itemsJson': serializer.toJson<String>(itemsJson),
+      'createdByMemberId': serializer.toJson<String?>(createdByMemberId),
+      'validatedByMemberId': serializer.toJson<String?>(validatedByMemberId),
+      'validatedAt': serializer.toJson<DateTime?>(validatedAt),
+      'printedAt': serializer.toJson<DateTime?>(printedAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+      'isDeleted': serializer.toJson<bool>(isDeleted),
+      'isDirty': serializer.toJson<bool>(isDirty),
+    };
+  }
+
+  CommandeEnvoi copyWith({
+    String? id,
+    String? establishmentId,
+    String? commandeId,
+    int? numero,
+    String? type,
+    String? statut,
+    String? itemsJson,
+    Value<String?> createdByMemberId = const Value.absent(),
+    Value<String?> validatedByMemberId = const Value.absent(),
+    Value<DateTime?> validatedAt = const Value.absent(),
+    Value<DateTime?> printedAt = const Value.absent(),
+    DateTime? createdAt,
+    DateTime? updatedAt,
+    bool? isDeleted,
+    bool? isDirty,
+  }) => CommandeEnvoi(
+    id: id ?? this.id,
+    establishmentId: establishmentId ?? this.establishmentId,
+    commandeId: commandeId ?? this.commandeId,
+    numero: numero ?? this.numero,
+    type: type ?? this.type,
+    statut: statut ?? this.statut,
+    itemsJson: itemsJson ?? this.itemsJson,
+    createdByMemberId: createdByMemberId.present
+        ? createdByMemberId.value
+        : this.createdByMemberId,
+    validatedByMemberId: validatedByMemberId.present
+        ? validatedByMemberId.value
+        : this.validatedByMemberId,
+    validatedAt: validatedAt.present ? validatedAt.value : this.validatedAt,
+    printedAt: printedAt.present ? printedAt.value : this.printedAt,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+    isDeleted: isDeleted ?? this.isDeleted,
+    isDirty: isDirty ?? this.isDirty,
+  );
+  CommandeEnvoi copyWithCompanion(CommandeEnvoisCompanion data) {
+    return CommandeEnvoi(
+      id: data.id.present ? data.id.value : this.id,
+      establishmentId: data.establishmentId.present
+          ? data.establishmentId.value
+          : this.establishmentId,
+      commandeId: data.commandeId.present
+          ? data.commandeId.value
+          : this.commandeId,
+      numero: data.numero.present ? data.numero.value : this.numero,
+      type: data.type.present ? data.type.value : this.type,
+      statut: data.statut.present ? data.statut.value : this.statut,
+      itemsJson: data.itemsJson.present ? data.itemsJson.value : this.itemsJson,
+      createdByMemberId: data.createdByMemberId.present
+          ? data.createdByMemberId.value
+          : this.createdByMemberId,
+      validatedByMemberId: data.validatedByMemberId.present
+          ? data.validatedByMemberId.value
+          : this.validatedByMemberId,
+      validatedAt: data.validatedAt.present
+          ? data.validatedAt.value
+          : this.validatedAt,
+      printedAt: data.printedAt.present ? data.printedAt.value : this.printedAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+      isDeleted: data.isDeleted.present ? data.isDeleted.value : this.isDeleted,
+      isDirty: data.isDirty.present ? data.isDirty.value : this.isDirty,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommandeEnvoi(')
+          ..write('id: $id, ')
+          ..write('establishmentId: $establishmentId, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('numero: $numero, ')
+          ..write('type: $type, ')
+          ..write('statut: $statut, ')
+          ..write('itemsJson: $itemsJson, ')
+          ..write('createdByMemberId: $createdByMemberId, ')
+          ..write('validatedByMemberId: $validatedByMemberId, ')
+          ..write('validatedAt: $validatedAt, ')
+          ..write('printedAt: $printedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('isDirty: $isDirty')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    establishmentId,
+    commandeId,
+    numero,
+    type,
+    statut,
+    itemsJson,
+    createdByMemberId,
+    validatedByMemberId,
+    validatedAt,
+    printedAt,
+    createdAt,
+    updatedAt,
+    isDeleted,
+    isDirty,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CommandeEnvoi &&
+          other.id == this.id &&
+          other.establishmentId == this.establishmentId &&
+          other.commandeId == this.commandeId &&
+          other.numero == this.numero &&
+          other.type == this.type &&
+          other.statut == this.statut &&
+          other.itemsJson == this.itemsJson &&
+          other.createdByMemberId == this.createdByMemberId &&
+          other.validatedByMemberId == this.validatedByMemberId &&
+          other.validatedAt == this.validatedAt &&
+          other.printedAt == this.printedAt &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt &&
+          other.isDeleted == this.isDeleted &&
+          other.isDirty == this.isDirty);
+}
+
+class CommandeEnvoisCompanion extends UpdateCompanion<CommandeEnvoi> {
+  final Value<String> id;
+  final Value<String> establishmentId;
+  final Value<String> commandeId;
+  final Value<int> numero;
+  final Value<String> type;
+  final Value<String> statut;
+  final Value<String> itemsJson;
+  final Value<String?> createdByMemberId;
+  final Value<String?> validatedByMemberId;
+  final Value<DateTime?> validatedAt;
+  final Value<DateTime?> printedAt;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<bool> isDeleted;
+  final Value<bool> isDirty;
+  final Value<int> rowid;
+  const CommandeEnvoisCompanion({
+    this.id = const Value.absent(),
+    this.establishmentId = const Value.absent(),
+    this.commandeId = const Value.absent(),
+    this.numero = const Value.absent(),
+    this.type = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.itemsJson = const Value.absent(),
+    this.createdByMemberId = const Value.absent(),
+    this.validatedByMemberId = const Value.absent(),
+    this.validatedAt = const Value.absent(),
+    this.printedAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.isDeleted = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CommandeEnvoisCompanion.insert({
+    required String id,
+    this.establishmentId = const Value.absent(),
+    required String commandeId,
+    this.numero = const Value.absent(),
+    this.type = const Value.absent(),
+    this.statut = const Value.absent(),
+    this.itemsJson = const Value.absent(),
+    this.createdByMemberId = const Value.absent(),
+    this.validatedByMemberId = const Value.absent(),
+    this.validatedAt = const Value.absent(),
+    this.printedAt = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.isDeleted = const Value.absent(),
+    this.isDirty = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       commandeId = Value(commandeId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<CommandeEnvoi> custom({
+    Expression<String>? id,
+    Expression<String>? establishmentId,
+    Expression<String>? commandeId,
+    Expression<int>? numero,
+    Expression<String>? type,
+    Expression<String>? statut,
+    Expression<String>? itemsJson,
+    Expression<String>? createdByMemberId,
+    Expression<String>? validatedByMemberId,
+    Expression<DateTime>? validatedAt,
+    Expression<DateTime>? printedAt,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<bool>? isDeleted,
+    Expression<bool>? isDirty,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (establishmentId != null) 'establishment_id': establishmentId,
+      if (commandeId != null) 'commande_id': commandeId,
+      if (numero != null) 'numero': numero,
+      if (type != null) 'type': type,
+      if (statut != null) 'statut': statut,
+      if (itemsJson != null) 'items_json': itemsJson,
+      if (createdByMemberId != null) 'created_by_member_id': createdByMemberId,
+      if (validatedByMemberId != null)
+        'validated_by_member_id': validatedByMemberId,
+      if (validatedAt != null) 'validated_at': validatedAt,
+      if (printedAt != null) 'printed_at': printedAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (isDeleted != null) 'is_deleted': isDeleted,
+      if (isDirty != null) 'is_dirty': isDirty,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CommandeEnvoisCompanion copyWith({
+    Value<String>? id,
+    Value<String>? establishmentId,
+    Value<String>? commandeId,
+    Value<int>? numero,
+    Value<String>? type,
+    Value<String>? statut,
+    Value<String>? itemsJson,
+    Value<String?>? createdByMemberId,
+    Value<String?>? validatedByMemberId,
+    Value<DateTime?>? validatedAt,
+    Value<DateTime?>? printedAt,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<bool>? isDeleted,
+    Value<bool>? isDirty,
+    Value<int>? rowid,
+  }) {
+    return CommandeEnvoisCompanion(
+      id: id ?? this.id,
+      establishmentId: establishmentId ?? this.establishmentId,
+      commandeId: commandeId ?? this.commandeId,
+      numero: numero ?? this.numero,
+      type: type ?? this.type,
+      statut: statut ?? this.statut,
+      itemsJson: itemsJson ?? this.itemsJson,
+      createdByMemberId: createdByMemberId ?? this.createdByMemberId,
+      validatedByMemberId: validatedByMemberId ?? this.validatedByMemberId,
+      validatedAt: validatedAt ?? this.validatedAt,
+      printedAt: printedAt ?? this.printedAt,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      isDeleted: isDeleted ?? this.isDeleted,
+      isDirty: isDirty ?? this.isDirty,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (establishmentId.present) {
+      map['establishment_id'] = Variable<String>(establishmentId.value);
+    }
+    if (commandeId.present) {
+      map['commande_id'] = Variable<String>(commandeId.value);
+    }
+    if (numero.present) {
+      map['numero'] = Variable<int>(numero.value);
+    }
+    if (type.present) {
+      map['type'] = Variable<String>(type.value);
+    }
+    if (statut.present) {
+      map['statut'] = Variable<String>(statut.value);
+    }
+    if (itemsJson.present) {
+      map['items_json'] = Variable<String>(itemsJson.value);
+    }
+    if (createdByMemberId.present) {
+      map['created_by_member_id'] = Variable<String>(createdByMemberId.value);
+    }
+    if (validatedByMemberId.present) {
+      map['validated_by_member_id'] = Variable<String>(
+        validatedByMemberId.value,
+      );
+    }
+    if (validatedAt.present) {
+      map['validated_at'] = Variable<DateTime>(validatedAt.value);
+    }
+    if (printedAt.present) {
+      map['printed_at'] = Variable<DateTime>(printedAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (isDeleted.present) {
+      map['is_deleted'] = Variable<bool>(isDeleted.value);
+    }
+    if (isDirty.present) {
+      map['is_dirty'] = Variable<bool>(isDirty.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CommandeEnvoisCompanion(')
+          ..write('id: $id, ')
+          ..write('establishmentId: $establishmentId, ')
+          ..write('commandeId: $commandeId, ')
+          ..write('numero: $numero, ')
+          ..write('type: $type, ')
+          ..write('statut: $statut, ')
+          ..write('itemsJson: $itemsJson, ')
+          ..write('createdByMemberId: $createdByMemberId, ')
+          ..write('validatedByMemberId: $validatedByMemberId, ')
+          ..write('validatedAt: $validatedAt, ')
+          ..write('printedAt: $printedAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('isDeleted: $isDeleted, ')
+          ..write('isDirty: $isDirty, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class $FacturesTable extends Factures with TableInfo<$FacturesTable, Facture> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -13420,6 +14302,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $RoomsTable rooms = $RoomsTable(this);
   late final $CommandesTable commandes = $CommandesTable(this);
   late final $LigneCommandesTable ligneCommandes = $LigneCommandesTable(this);
+  late final $CommandeEnvoisTable commandeEnvois = $CommandeEnvoisTable(this);
   late final $FacturesTable factures = $FacturesTable(this);
   late final $PaiementsTable paiements = $PaiementsTable(this);
   late final $InventairesTable inventaires = $InventairesTable(this);
@@ -13452,6 +14335,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     rooms,
     commandes,
     ligneCommandes,
+    commandeEnvois,
     factures,
     paiements,
     inventaires,
@@ -17895,6 +18779,27 @@ final class $$CommandesTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$CommandeEnvoisTable, List<CommandeEnvoi>>
+  _commandeEnvoisRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.commandeEnvois,
+    aliasName: $_aliasNameGenerator(
+      db.commandes.id,
+      db.commandeEnvois.commandeId,
+    ),
+  );
+
+  $$CommandeEnvoisTableProcessedTableManager get commandeEnvoisRefs {
+    final manager = $$CommandeEnvoisTableTableManager(
+      $_db,
+      $_db.commandeEnvois,
+    ).filter((f) => f.commandeId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_commandeEnvoisRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CommandesTableFilterComposer
@@ -17987,6 +18892,31 @@ class $$CommandesTableFilterComposer
           }) => $$LigneCommandesTableFilterComposer(
             $db: $db,
             $table: $db.ligneCommandes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> commandeEnvoisRefs(
+    Expression<bool> Function($$CommandeEnvoisTableFilterComposer f) f,
+  ) {
+    final $$CommandeEnvoisTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.commandeEnvois,
+      getReferencedColumn: (t) => t.commandeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CommandeEnvoisTableFilterComposer(
+            $db: $db,
+            $table: $db.commandeEnvois,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -18152,6 +19082,31 @@ class $$CommandesTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> commandeEnvoisRefs<T extends Object>(
+    Expression<T> Function($$CommandeEnvoisTableAnnotationComposer a) f,
+  ) {
+    final $$CommandeEnvoisTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.commandeEnvois,
+      getReferencedColumn: (t) => t.commandeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CommandeEnvoisTableAnnotationComposer(
+            $db: $db,
+            $table: $db.commandeEnvois,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CommandesTableTableManager
@@ -18167,7 +19122,10 @@ class $$CommandesTableTableManager
           $$CommandesTableUpdateCompanionBuilder,
           (Commande, $$CommandesTableReferences),
           Commande,
-          PrefetchHooks Function({bool ligneCommandesRefs})
+          PrefetchHooks Function({
+            bool ligneCommandesRefs,
+            bool commandeEnvoisRefs,
+          })
         > {
   $$CommandesTableTableManager(_$AppDatabase db, $CommandesTable table)
     : super(
@@ -18252,38 +19210,63 @@ class $$CommandesTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({ligneCommandesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (ligneCommandesRefs) db.ligneCommandes,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (ligneCommandesRefs)
-                    await $_getPrefetchedData<
-                      Commande,
-                      $CommandesTable,
-                      LigneCommande
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CommandesTableReferences
-                          ._ligneCommandesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CommandesTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).ligneCommandesRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where((e) => e.commandeId == item.id),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({ligneCommandesRefs = false, commandeEnvoisRefs = false}) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (ligneCommandesRefs) db.ligneCommandes,
+                    if (commandeEnvoisRefs) db.commandeEnvois,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (ligneCommandesRefs)
+                        await $_getPrefetchedData<
+                          Commande,
+                          $CommandesTable,
+                          LigneCommande
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CommandesTableReferences
+                              ._ligneCommandesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CommandesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).ligneCommandesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.commandeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (commandeEnvoisRefs)
+                        await $_getPrefetchedData<
+                          Commande,
+                          $CommandesTable,
+                          CommandeEnvoi
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CommandesTableReferences
+                              ._commandeEnvoisRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CommandesTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).commandeEnvoisRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.commandeId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -18300,7 +19283,7 @@ typedef $$CommandesTableProcessedTableManager =
       $$CommandesTableUpdateCompanionBuilder,
       (Commande, $$CommandesTableReferences),
       Commande,
-      PrefetchHooks Function({bool ligneCommandesRefs})
+      PrefetchHooks Function({bool ligneCommandesRefs, bool commandeEnvoisRefs})
     >;
 typedef $$LigneCommandesTableCreateCompanionBuilder =
     LigneCommandesCompanion Function({
@@ -18855,6 +19838,530 @@ typedef $$LigneCommandesTableProcessedTableManager =
       (LigneCommande, $$LigneCommandesTableReferences),
       LigneCommande,
       PrefetchHooks Function({bool commandeId, bool produitId})
+    >;
+typedef $$CommandeEnvoisTableCreateCompanionBuilder =
+    CommandeEnvoisCompanion Function({
+      required String id,
+      Value<String> establishmentId,
+      required String commandeId,
+      Value<int> numero,
+      Value<String> type,
+      Value<String> statut,
+      Value<String> itemsJson,
+      Value<String?> createdByMemberId,
+      Value<String?> validatedByMemberId,
+      Value<DateTime?> validatedAt,
+      Value<DateTime?> printedAt,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<bool> isDeleted,
+      Value<bool> isDirty,
+      Value<int> rowid,
+    });
+typedef $$CommandeEnvoisTableUpdateCompanionBuilder =
+    CommandeEnvoisCompanion Function({
+      Value<String> id,
+      Value<String> establishmentId,
+      Value<String> commandeId,
+      Value<int> numero,
+      Value<String> type,
+      Value<String> statut,
+      Value<String> itemsJson,
+      Value<String?> createdByMemberId,
+      Value<String?> validatedByMemberId,
+      Value<DateTime?> validatedAt,
+      Value<DateTime?> printedAt,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<bool> isDeleted,
+      Value<bool> isDirty,
+      Value<int> rowid,
+    });
+
+final class $$CommandeEnvoisTableReferences
+    extends BaseReferences<_$AppDatabase, $CommandeEnvoisTable, CommandeEnvoi> {
+  $$CommandeEnvoisTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CommandesTable _commandeIdTable(_$AppDatabase db) =>
+      db.commandes.createAlias(
+        $_aliasNameGenerator(db.commandeEnvois.commandeId, db.commandes.id),
+      );
+
+  $$CommandesTableProcessedTableManager get commandeId {
+    final $_column = $_itemColumn<String>('commande_id')!;
+
+    final manager = $$CommandesTableTableManager(
+      $_db,
+      $_db.commandes,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_commandeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CommandeEnvoisTableFilterComposer
+    extends Composer<_$AppDatabase, $CommandeEnvoisTable> {
+  $$CommandeEnvoisTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get statut => $composableBuilder(
+    column: $table.statut,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get itemsJson => $composableBuilder(
+    column: $table.itemsJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get createdByMemberId => $composableBuilder(
+    column: $table.createdByMemberId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get validatedByMemberId => $composableBuilder(
+    column: $table.validatedByMemberId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get validatedAt => $composableBuilder(
+    column: $table.validatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get printedAt => $composableBuilder(
+    column: $table.printedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CommandesTableFilterComposer get commandeId {
+    final $$CommandesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.commandeId,
+      referencedTable: $db.commandes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CommandesTableFilterComposer(
+            $db: $db,
+            $table: $db.commandes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CommandeEnvoisTableOrderingComposer
+    extends Composer<_$AppDatabase, $CommandeEnvoisTable> {
+  $$CommandeEnvoisTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get numero => $composableBuilder(
+    column: $table.numero,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get type => $composableBuilder(
+    column: $table.type,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get statut => $composableBuilder(
+    column: $table.statut,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get itemsJson => $composableBuilder(
+    column: $table.itemsJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get createdByMemberId => $composableBuilder(
+    column: $table.createdByMemberId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get validatedByMemberId => $composableBuilder(
+    column: $table.validatedByMemberId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get validatedAt => $composableBuilder(
+    column: $table.validatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get printedAt => $composableBuilder(
+    column: $table.printedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDeleted => $composableBuilder(
+    column: $table.isDeleted,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isDirty => $composableBuilder(
+    column: $table.isDirty,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CommandesTableOrderingComposer get commandeId {
+    final $$CommandesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.commandeId,
+      referencedTable: $db.commandes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CommandesTableOrderingComposer(
+            $db: $db,
+            $table: $db.commandes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CommandeEnvoisTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CommandeEnvoisTable> {
+  $$CommandeEnvoisTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get establishmentId => $composableBuilder(
+    column: $table.establishmentId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get numero =>
+      $composableBuilder(column: $table.numero, builder: (column) => column);
+
+  GeneratedColumn<String> get type =>
+      $composableBuilder(column: $table.type, builder: (column) => column);
+
+  GeneratedColumn<String> get statut =>
+      $composableBuilder(column: $table.statut, builder: (column) => column);
+
+  GeneratedColumn<String> get itemsJson =>
+      $composableBuilder(column: $table.itemsJson, builder: (column) => column);
+
+  GeneratedColumn<String> get createdByMemberId => $composableBuilder(
+    column: $table.createdByMemberId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get validatedByMemberId => $composableBuilder(
+    column: $table.validatedByMemberId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get validatedAt => $composableBuilder(
+    column: $table.validatedAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get printedAt =>
+      $composableBuilder(column: $table.printedAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDeleted =>
+      $composableBuilder(column: $table.isDeleted, builder: (column) => column);
+
+  GeneratedColumn<bool> get isDirty =>
+      $composableBuilder(column: $table.isDirty, builder: (column) => column);
+
+  $$CommandesTableAnnotationComposer get commandeId {
+    final $$CommandesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.commandeId,
+      referencedTable: $db.commandes,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CommandesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.commandes,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CommandeEnvoisTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CommandeEnvoisTable,
+          CommandeEnvoi,
+          $$CommandeEnvoisTableFilterComposer,
+          $$CommandeEnvoisTableOrderingComposer,
+          $$CommandeEnvoisTableAnnotationComposer,
+          $$CommandeEnvoisTableCreateCompanionBuilder,
+          $$CommandeEnvoisTableUpdateCompanionBuilder,
+          (CommandeEnvoi, $$CommandeEnvoisTableReferences),
+          CommandeEnvoi,
+          PrefetchHooks Function({bool commandeId})
+        > {
+  $$CommandeEnvoisTableTableManager(
+    _$AppDatabase db,
+    $CommandeEnvoisTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CommandeEnvoisTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CommandeEnvoisTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CommandeEnvoisTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> establishmentId = const Value.absent(),
+                Value<String> commandeId = const Value.absent(),
+                Value<int> numero = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> statut = const Value.absent(),
+                Value<String> itemsJson = const Value.absent(),
+                Value<String?> createdByMemberId = const Value.absent(),
+                Value<String?> validatedByMemberId = const Value.absent(),
+                Value<DateTime?> validatedAt = const Value.absent(),
+                Value<DateTime?> printedAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CommandeEnvoisCompanion(
+                id: id,
+                establishmentId: establishmentId,
+                commandeId: commandeId,
+                numero: numero,
+                type: type,
+                statut: statut,
+                itemsJson: itemsJson,
+                createdByMemberId: createdByMemberId,
+                validatedByMemberId: validatedByMemberId,
+                validatedAt: validatedAt,
+                printedAt: printedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                isDirty: isDirty,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                Value<String> establishmentId = const Value.absent(),
+                required String commandeId,
+                Value<int> numero = const Value.absent(),
+                Value<String> type = const Value.absent(),
+                Value<String> statut = const Value.absent(),
+                Value<String> itemsJson = const Value.absent(),
+                Value<String?> createdByMemberId = const Value.absent(),
+                Value<String?> validatedByMemberId = const Value.absent(),
+                Value<DateTime?> validatedAt = const Value.absent(),
+                Value<DateTime?> printedAt = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<bool> isDeleted = const Value.absent(),
+                Value<bool> isDirty = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CommandeEnvoisCompanion.insert(
+                id: id,
+                establishmentId: establishmentId,
+                commandeId: commandeId,
+                numero: numero,
+                type: type,
+                statut: statut,
+                itemsJson: itemsJson,
+                createdByMemberId: createdByMemberId,
+                validatedByMemberId: validatedByMemberId,
+                validatedAt: validatedAt,
+                printedAt: printedAt,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                isDeleted: isDeleted,
+                isDirty: isDirty,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CommandeEnvoisTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({commandeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (commandeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.commandeId,
+                                referencedTable: $$CommandeEnvoisTableReferences
+                                    ._commandeIdTable(db),
+                                referencedColumn:
+                                    $$CommandeEnvoisTableReferences
+                                        ._commandeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CommandeEnvoisTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CommandeEnvoisTable,
+      CommandeEnvoi,
+      $$CommandeEnvoisTableFilterComposer,
+      $$CommandeEnvoisTableOrderingComposer,
+      $$CommandeEnvoisTableAnnotationComposer,
+      $$CommandeEnvoisTableCreateCompanionBuilder,
+      $$CommandeEnvoisTableUpdateCompanionBuilder,
+      (CommandeEnvoi, $$CommandeEnvoisTableReferences),
+      CommandeEnvoi,
+      PrefetchHooks Function({bool commandeId})
     >;
 typedef $$FacturesTableCreateCompanionBuilder =
     FacturesCompanion Function({
@@ -23975,6 +25482,8 @@ class $AppDatabaseManager {
       $$CommandesTableTableManager(_db, _db.commandes);
   $$LigneCommandesTableTableManager get ligneCommandes =>
       $$LigneCommandesTableTableManager(_db, _db.ligneCommandes);
+  $$CommandeEnvoisTableTableManager get commandeEnvois =>
+      $$CommandeEnvoisTableTableManager(_db, _db.commandeEnvois);
   $$FacturesTableTableManager get factures =>
       $$FacturesTableTableManager(_db, _db.factures);
   $$PaiementsTableTableManager get paiements =>

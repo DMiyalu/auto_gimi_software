@@ -1,3 +1,4 @@
+import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -145,6 +146,9 @@ Future<void> _pump(
         ),
         databaseProvider.overrideWithValue(database),
         canCreateActivitiesProvider.overrideWithValue(true),
+        activeEstablishmentRoleProvider.overrideWithValue(
+          EstablishmentRole.manager,
+        ),
       ],
       child: MaterialApp.router(
         locale: const Locale('fr'),

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:auto_mobile_software/core/database/app_database.dart';
 import 'package:auto_mobile_software/core/domain/business_category.dart';
 import 'package:auto_mobile_software/core/l10n/app_localizations.dart';
@@ -36,6 +37,9 @@ Future<void> _pump(WidgetTester tester, AppDatabase database) async {
           (ref) => Stream.value(_hotel),
         ),
         canCreateActivitiesProvider.overrideWithValue(true),
+        activeEstablishmentRoleProvider.overrideWithValue(
+          EstablishmentRole.manager,
+        ),
       ],
       child: MaterialApp.router(
         locale: const Locale('fr'),

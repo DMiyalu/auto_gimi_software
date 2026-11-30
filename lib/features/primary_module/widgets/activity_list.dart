@@ -7,6 +7,7 @@ import '../../../core/domain/business_category.dart';
 import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
+import '../../restaurant/presentation/providers/commande_providers.dart';
 import '../controllers/primary_module_providers.dart';
 import '../models/activity_item.dart';
 import 'activity_card.dart';
@@ -24,6 +25,9 @@ class ActivityList extends ConsumerWidget {
     final items = ref.watch(filteredActivityListProvider);
     final config = ref.watch(primaryModuleConfigProvider);
     final usesRestaurantWorkflow = config.category.usesRestaurantWorkflow;
+    final pendingCounts = usesRestaurantWorkflow
+        ? ref.watch(pendingEnvoiCountsProvider).valueOrNull ?? const {}
+        : const <String, int>{};
 
     if (items.isEmpty) {
       return _EmptyState(config: config);
@@ -48,20 +52,27 @@ class ActivityList extends ConsumerWidget {
                 item,
                 config.primaryColor,
               ),
-              child: ActivityCard(
-                item: item,
-                onTap: () {
-                  if (config.category == BusinessCategory.garageAuto) {
-                    context.push(Routes.prestationDetailPath(item.id));
-                    return;
-                  }
-                  if (config.category.usesRestaurantWorkflow) {
-                    context.push(Routes.commandeDetailPath(item.id));
-                    return;
-                  }
-                  context.push(Routes.activityDetailPath(item.id), extra: item);
-                },
-                onLongPress: () => showActivityCardActions(context, ref, item),
+              child: _PendingBadge(
+                count: pendingCounts[item.id] ?? 0,
+                child: ActivityCard(
+                  item: item,
+                  onTap: () {
+                    if (config.category == BusinessCategory.garageAuto) {
+                      context.push(Routes.prestationDetailPath(item.id));
+                      return;
+                    }
+                    if (config.category.usesRestaurantWorkflow) {
+                      context.push(Routes.commandeDetailPath(item.id));
+                      return;
+                    }
+                    context.push(
+                      Routes.activityDetailPath(item.id),
+                      extra: item,
+                    );
+                  },
+                  onLongPress: () =>
+                      showActivityCardActions(context, ref, item),
+                ),
               ),
             ),
           );
@@ -164,6 +175,45 @@ class ActivityList extends ConsumerWidget {
           icon: Icons.print_outlined,
           label: 'Imprimer',
           borderRadius: AppRadius.cardRadius,
+        ),
+      ],
+    );
+  }
+}
+
+/// Pastille « à valider » posée sur une commande qui a des envois en
+/// attente de validation par le gérant.
+class _PendingBadge extends StatelessWidget {
+  const _PendingBadge({required this.count, required this.child});
+
+  final int count;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return child;
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        child,
+        Positioned(
+          top: -6,
+          right: 10,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFFF8A00),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              count == 1 ? '1 à valider' : '$count à valider',
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 11,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+          ),
         ),
       ],
     );

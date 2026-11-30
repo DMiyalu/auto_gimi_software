@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:auto_mobile_software/core/database/app_database.dart';
 import 'package:auto_mobile_software/core/domain/app_currency.dart';
 import 'package:auto_mobile_software/core/domain/business_category.dart';
@@ -91,6 +92,9 @@ Future<void> _pump(
         // défaut et bloque silencieusement toute mutation passant par le
         // controller (attachClient, registerPayment...).
         canCreateActivitiesProvider.overrideWithValue(true),
+        activeEstablishmentRoleProvider.overrideWithValue(
+          EstablishmentRole.manager,
+        ),
         currentPrinterStatusProvider.overrideWith((ref) async => printerStatus),
       ],
       child: MaterialApp.router(

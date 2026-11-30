@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/services/bluetooth_printer_service.dart';
 import '../../data/services/invoice_printer_service.dart';
+import '../../data/services/order_slip_printer_service.dart';
 import '../../domain/entities/bluetooth_printer_device.dart';
 
 final bluetoothPrinterServiceProvider = Provider<BluetoothPrinterService>((
@@ -12,6 +13,14 @@ final bluetoothPrinterServiceProvider = Provider<BluetoothPrinterService>((
 
 final invoicePrinterServiceProvider = Provider<InvoicePrinterService>((ref) {
   return InvoicePrinterService(
+    bluetoothService: ref.watch(bluetoothPrinterServiceProvider),
+  );
+});
+
+final orderSlipPrinterServiceProvider = Provider<OrderSlipPrinterService>((
+  ref,
+) {
+  return OrderSlipPrinterService(
     bluetoothService: ref.watch(bluetoothPrinterServiceProvider),
   );
 });
