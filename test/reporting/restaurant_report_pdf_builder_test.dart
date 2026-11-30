@@ -15,6 +15,7 @@ void main() {
 
     final bytes = await const RestaurantReportPdfBuilder().build(
       establishmentName: 'Restaurant Zolana',
+      activityLabel: 'Commandes',
       periodLabel: 'Rapport hebdo semaine en cours',
       range: range,
       kpis: const RestaurantReportKpis(

@@ -20,6 +20,8 @@ import 'tables/paiements_table.dart';
 import 'tables/prestations_table.dart';
 import 'tables/product_categories_table.dart';
 import 'tables/produits_table.dart';
+import 'tables/room_categories_table.dart';
+import 'tables/rooms_table.dart';
 import 'tables/sync_state_table.dart';
 import 'tables/vehicules_table.dart';
 
@@ -33,6 +35,8 @@ part 'app_database.g.dart';
     CatalogServices,
     ProductCategories,
     Produits,
+    RoomCategories,
+    Rooms,
     Commandes,
     LigneCommandes,
     Factures,
@@ -53,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 16;
+  int get schemaVersion => 17;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -100,14 +104,33 @@ class AppDatabase extends _$AppDatabase {
       if (from < 16) {
         await _addCommandeServedByMemberColumn(m);
       }
+      if (from < 17) {
+        await _createRoomTables(m);
+      }
     },
     beforeOpen: (details) async {
       if (!details.wasCreated) {
         await _createProductTablesIfMissing(Migrator(this));
         await _ensureCatalogItemSchema(Migrator(this));
+        await _createRoomTablesIfMissing(Migrator(this));
       }
     },
   );
+
+  Future<void> _createRoomTablesIfMissing(Migrator m) async {
+    final existing = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' "
+      "AND name IN ('room_categories', 'rooms')",
+    ).get();
+    final names = existing.map((row) => row.read<String>('name')).toSet();
+
+    if (!names.contains('room_categories')) {
+      await m.createTable(roomCategories);
+    }
+    if (!names.contains('rooms')) {
+      await m.createTable(rooms);
+    }
+  }
 
   Future<void> _createProductTablesIfMissing(Migrator m) async {
     final existing = await customSelect(
@@ -273,6 +296,11 @@ class AppDatabase extends _$AppDatabase {
   Future<void> _createInventoryTables(Migrator m) async {
     await m.createTable(inventaires);
     await m.createTable(ligneInventaires);
+  }
+
+  Future<void> _createRoomTables(Migrator m) async {
+    await m.createTable(roomCategories);
+    await m.createTable(rooms);
   }
 }
 

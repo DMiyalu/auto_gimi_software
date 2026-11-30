@@ -81,10 +81,9 @@ abstract final class BusinessModuleConfigs {
         StatusFilterOption(key: 'cloturee', label: 'Clôturées'),
         StatusFilterOption(key: 'annulees', label: 'Annulées'),
       ],
-      catalogTab: const CatalogTabConfig(
-        label: 'Produits',
-        route: Routes.produits,
-      ),
+      catalogTab: category == BusinessCategory.hotelGuestHouse
+          ? const CatalogTabConfig(label: 'Chambres', route: Routes.rooms)
+          : const CatalogTabConfig(label: 'Produits', route: Routes.produits),
       fabActions: [
         FabActionConfig(
           label: isCommande
@@ -96,7 +95,7 @@ abstract final class BusinessModuleConfigs {
               : Icons.add_circle_outline,
           route: isGarage
               ? Routes.prestationNew
-              : isCommande
+              : (isCommande || category == BusinessCategory.hotelGuestHouse)
               ? Routes.commandeNew
               : null,
         ),

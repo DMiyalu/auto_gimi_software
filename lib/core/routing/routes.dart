@@ -29,6 +29,11 @@ abstract final class Routes {
   static const produitEdit = '/produits/edit/:id';
   static const productCategoryNew = '/produits/categories/new';
   static const productCategoryEdit = '/produits/categories/edit/:id';
+  static const rooms = '/chambres';
+  static const roomNew = '/chambres/new';
+  static const roomEdit = '/chambres/edit/:id';
+  static const roomCategoryNew = '/chambres/categories/new';
+  static const roomCategoryEdit = '/chambres/categories/edit/:id';
   static const inventories = '/inventaires';
   static const inventoryDetail = '/inventaires/:id';
 
@@ -38,6 +43,9 @@ abstract final class Routes {
   static String produitEditPath(String id) => '/produits/edit/$id';
   static String productCategoryEditPath(String id) =>
       '/produits/categories/edit/$id';
+  static String roomEditPath(String id) => '/chambres/edit/$id';
+  static String roomCategoryEditPath(String id) =>
+      '/chambres/categories/edit/$id';
   static String inventoryDetailPath(String id) => '/inventaires/$id';
   static String clientDetailPath(String id) => '/clients/$id';
   static String clientEditPath(String id) => '/clients/edit/$id';

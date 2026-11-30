@@ -254,6 +254,7 @@ service cloud.firestore {
           && collection in [
             'clients', 'vehicules', 'categories', 'services',
             'product_categories', 'produits',
+            'room_categories', 'rooms',
             'prestations', 'ventes', 'jetons',
             'alertes', 'notifications',
             'commandes', 'ligne_commandes', 'factures', 'paiements'

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/routes.dart';
+import '../../../../core/domain/business_category.dart';
 import '../../../primary_module/controllers/primary_module_providers.dart';
 
 /// Navigation basse commune à tous les métiers. Les icônes ne changent
@@ -17,7 +18,7 @@ class PrimaryBottomNavigation extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(primaryModuleConfigProvider);
 
-    final destinations = [
+    final defaultDestinations = [
       (
         icon: Icons.receipt_long_outlined,
         selectedIcon: Icons.receipt_long,
@@ -49,6 +50,15 @@ class PrimaryBottomNavigation extends ConsumerWidget {
         route: Routes.more,
       ),
     ];
+    final destinations = config.category == BusinessCategory.hotelGuestHouse
+        ? [
+            defaultDestinations[0],
+            defaultDestinations[2],
+            defaultDestinations[1],
+            defaultDestinations[3],
+            defaultDestinations[4],
+          ]
+        : defaultDestinations;
 
     final selectedIndex = _selectedIndex(destinations.map((d) => d.route));
     final safeSelectedIndex = selectedIndex < 0 ? 0 : selectedIndex;

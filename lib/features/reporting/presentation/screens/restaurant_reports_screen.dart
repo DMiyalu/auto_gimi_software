@@ -130,6 +130,7 @@ class _RestaurantReportsScreenState
 
       final bytes = await const RestaurantReportPdfBuilder().build(
         establishmentName: establishment.name,
+        activityLabel: establishment.mainActivity,
         periodLabel: option.title,
         range: range,
         kpis: kpis,

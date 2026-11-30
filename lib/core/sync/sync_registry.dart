@@ -12,6 +12,8 @@ final List<SyncAdapter> defaultSyncAdapters = [
   ClientSyncAdapter(),
   ProductCategorySyncAdapter(),
   ProduitSyncAdapter(),
+  RoomCategorySyncAdapter(),
+  RoomSyncAdapter(),
   CategorySyncAdapter(),
   CatalogServiceSyncAdapter(),
   VehiculeSyncAdapter(),
@@ -199,6 +201,159 @@ class ProductCategorySyncAdapter implements SyncAdapter {
                 establishmentId: Value(establishmentId),
                 nom: Value(data['name'] as String? ?? ''),
                 ordre: Value((data['order'] as num?)?.toInt() ?? 0),
+                createdAt: Value(
+                  readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
+                ),
+                updatedAt: Value(remoteUpdatedAt),
+                isDeleted: Value(data['isDeleted'] as bool? ?? false),
+                isDirty: const Value(false),
+              ),
+            );
+      }
+    });
+    return maxSeen;
+  }
+}
+
+class RoomCategorySyncAdapter implements SyncAdapter {
+  @override
+  String get firestoreCollection => 'room_categories';
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> loadDirtyDocs(
+    AppDatabase db, {
+    required String establishmentId,
+    required int limit,
+  }) async {
+    final rows =
+        await (db.select(db.roomCategories)
+              ..where(
+                (t) =>
+                    t.establishmentId.equals(establishmentId) &
+                    t.isDirty.equals(true),
+              )
+              ..limit(limit))
+            .get();
+    return {
+      for (final row in rows)
+        row.id: {
+          'name': row.nom,
+          'order': row.ordre,
+          'createdAt': Timestamp.fromDate(row.createdAt),
+          'updatedAt': Timestamp.fromDate(row.updatedAt),
+          'isDeleted': row.isDeleted,
+        },
+    };
+  }
+
+  @override
+  Future<void> clearDirty(AppDatabase db, Iterable<String> ids) async {
+    await (db.update(db.roomCategories)..where((t) => t.id.isIn(ids.toList())))
+        .write(const RoomCategoriesCompanion(isDirty: Value(false)));
+  }
+
+  @override
+  Future<DateTime?> applyRemoteDocs(
+    AppDatabase db,
+    String establishmentId,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    DateTime? maxSeen;
+    await db.transaction(() async {
+      for (final doc in docs) {
+        final data = doc.data();
+        final remoteUpdatedAt = readFirestoreDate(data['updatedAt']);
+        if (remoteUpdatedAt == null) continue;
+        if (maxSeen == null || remoteUpdatedAt.isAfter(maxSeen!)) {
+          maxSeen = remoteUpdatedAt;
+        }
+
+        await db
+            .into(db.roomCategories)
+            .insertOnConflictUpdate(
+              RoomCategoriesCompanion(
+                id: Value(doc.id),
+                establishmentId: Value(establishmentId),
+                nom: Value(data['name'] as String? ?? ''),
+                ordre: Value((data['order'] as num?)?.toInt() ?? 0),
+                createdAt: Value(
+                  readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
+                ),
+                updatedAt: Value(remoteUpdatedAt),
+                isDeleted: Value(data['isDeleted'] as bool? ?? false),
+                isDirty: const Value(false),
+              ),
+            );
+      }
+    });
+    return maxSeen;
+  }
+}
+
+class RoomSyncAdapter implements SyncAdapter {
+  @override
+  String get firestoreCollection => 'rooms';
+
+  @override
+  Future<Map<String, Map<String, dynamic>>> loadDirtyDocs(
+    AppDatabase db, {
+    required String establishmentId,
+    required int limit,
+  }) async {
+    final rows =
+        await (db.select(db.rooms)
+              ..where(
+                (t) =>
+                    t.establishmentId.equals(establishmentId) &
+                    t.isDirty.equals(true),
+              )
+              ..limit(limit))
+            .get();
+    return {
+      for (final row in rows)
+        row.id: {
+          'categoryId': row.categoryId,
+          'name': row.name,
+          'status': row.status,
+          'createdAt': Timestamp.fromDate(row.createdAt),
+          'updatedAt': Timestamp.fromDate(row.updatedAt),
+          'isDeleted': row.isDeleted,
+        },
+    };
+  }
+
+  @override
+  Future<void> clearDirty(AppDatabase db, Iterable<String> ids) async {
+    await (db.update(db.rooms)..where((t) => t.id.isIn(ids.toList()))).write(
+      const RoomsCompanion(isDirty: Value(false)),
+    );
+  }
+
+  @override
+  Future<DateTime?> applyRemoteDocs(
+    AppDatabase db,
+    String establishmentId,
+    List<QueryDocumentSnapshot<Map<String, dynamic>>> docs,
+  ) async {
+    DateTime? maxSeen;
+    await db.transaction(() async {
+      for (final doc in docs) {
+        final data = doc.data();
+        final remoteUpdatedAt = readFirestoreDate(data['updatedAt']);
+        if (remoteUpdatedAt == null) continue;
+        if (maxSeen == null || remoteUpdatedAt.isAfter(maxSeen!)) {
+          maxSeen = remoteUpdatedAt;
+        }
+
+        await db
+            .into(db.rooms)
+            .insertOnConflictUpdate(
+              RoomsCompanion(
+                id: Value(doc.id),
+                establishmentId: Value(establishmentId),
+                categoryId: Value(data['categoryId'] as String?),
+                name: Value(data['name'] as String? ?? ''),
+                status: Value(data['status'] as String? ?? 'libre'),
                 createdAt: Value(
                   readFirestoreDate(data['createdAt']) ?? remoteUpdatedAt,
                 ),

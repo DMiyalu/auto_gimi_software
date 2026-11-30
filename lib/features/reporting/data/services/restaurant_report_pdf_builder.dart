@@ -13,6 +13,7 @@ class RestaurantReportPdfBuilder {
 
   Future<Uint8List> build({
     required String establishmentName,
+    required String activityLabel,
     required String periodLabel,
     required ReportDateRange range,
     required RestaurantReportKpis kpis,
@@ -33,6 +34,7 @@ class RestaurantReportPdfBuilder {
         build: (_) => [
           _Header(
             establishmentName: establishmentName,
+            activityLabel: activityLabel,
             periodLabel: periodLabel,
             dateLabel:
                 '${_formatDate(range.start)} - '
@@ -49,7 +51,7 @@ class RestaurantReportPdfBuilder {
                 kpis.revenueChangePercent,
               ),
               _KpiCard(
-                'Commandes',
+                activityLabel,
                 '${kpis.ordersCount}',
                 kpis.ordersChangePercent,
               ),
@@ -139,11 +141,13 @@ class RestaurantReportPdfBuilder {
 class _Header extends pw.StatelessWidget {
   _Header({
     required this.establishmentName,
+    required this.activityLabel,
     required this.periodLabel,
     required this.dateLabel,
   });
 
   final String establishmentName;
+  final String activityLabel;
   final String periodLabel;
   final String dateLabel;
 
@@ -168,7 +172,7 @@ class _Header extends pw.StatelessWidget {
           ),
           pw.SizedBox(height: 8),
           pw.Text(
-            'Rapport restaurant',
+            'Rapport ${activityLabel.toLowerCase()}',
             style: pw.TextStyle(
               color: PdfColors.white,
               fontSize: 30,

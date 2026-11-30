@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_spacing.dart';
+import '../../../establishment/presentation/providers/establishment_providers.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/restaurant_report_kpis.dart';
 import '../providers/restaurant_report_providers.dart';
@@ -20,6 +21,9 @@ class RestaurantReportKpiGrid extends ConsumerWidget {
     final kpisAsync = ref.watch(restaurantReportKpisProvider);
     final range = ref.watch(reportDateRangeProvider);
     final comparisonLabel = _comparisonLabel(range.preset);
+    final activityLabel =
+        ref.watch(currentEstablishmentProvider).valueOrNull?.mainActivity ??
+        'Activités';
 
     return kpisAsync.when(
       loading: () => const _KpiGridSkeleton(),
@@ -33,6 +37,7 @@ class RestaurantReportKpiGrid extends ConsumerWidget {
       data: (kpis) => _KpiGrid(
         kpis: kpis,
         comparisonLabel: comparisonLabel,
+        activityLabel: activityLabel,
       ),
     );
   }
@@ -62,10 +67,12 @@ class _KpiGrid extends StatelessWidget {
   const _KpiGrid({
     required this.kpis,
     required this.comparisonLabel,
+    required this.activityLabel,
   });
 
   final RestaurantReportKpis kpis;
   final String comparisonLabel;
+  final String activityLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +102,7 @@ class _KpiGrid extends StatelessWidget {
                 iconColor: ReportColors.kpiOrders,
                 iconBackground: ReportColors.kpiOrdersSoft,
                 value: '${kpis.ordersCount}',
-                label: 'Commandes',
+                label: activityLabel,
                 trend: RestaurantReportKpiGrid.formatPercent(
                   kpis.ordersChangePercent,
                   comparisonLabel,

@@ -125,6 +125,7 @@ Future<void> _pump(
   WidgetTester tester,
   AppDatabase database, {
   BusinessCategory category = BusinessCategory.restaurant,
+  String? mainActivity,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 1.0;
@@ -135,7 +136,12 @@ Future<void> _pump(
     ProviderScope(
       overrides: [
         currentEstablishmentProvider.overrideWith(
-          (ref) => Stream.value(_establishment.copyWith(category: category)),
+          (ref) => Stream.value(
+            _establishment.copyWith(
+              category: category,
+              mainActivity: mainActivity ?? category.defaultMainActivity,
+            ),
+          ),
         ),
         databaseProvider.overrideWithValue(database),
         canCreateActivitiesProvider.overrideWithValue(true),
@@ -271,6 +277,8 @@ void main() {
     expect(find.byType(RevenueEvolutionChart), findsOneWidget);
     expect(find.byType(ProductSalesBreakdownCard), findsOneWidget);
     expect(find.text('Partager'), findsOneWidget);
+    expect(find.text('Séjours'), findsWidgets);
+    expect(find.text('Commandes'), findsNothing);
     expect(find.text('Prestations du jour'), findsNothing);
 
     await tester.pumpWidget(const SizedBox());

@@ -32,6 +32,9 @@ import '../../features/printing/presentation/screens/printer_settings_screen.dar
 import '../../features/reporting/presentation/screens/dashboard_screen.dart';
 import '../../features/restaurant/presentation/screens/commande_detail_screen.dart';
 import '../../features/restaurant/presentation/screens/new_commande_screen.dart';
+import '../../features/rooms/presentation/screens/room_category_form_screen.dart';
+import '../../features/rooms/presentation/screens/room_form_screen.dart';
+import '../../features/rooms/presentation/screens/rooms_screen.dart';
 import '../../features/services/presentation/screens/service_category_form_screen.dart';
 import '../../features/services/presentation/screens/service_form_screen.dart';
 import '../../features/services/presentation/screens/services_screen.dart';
@@ -238,6 +241,28 @@ final routerProvider = Provider<GoRouter>((ref) {
             builder: (_, state) => ProductCategoryFormScreen(
               categoryId: state.pathParameters['id'],
             ),
+          ),
+          GoRoute(
+            path: Routes.rooms,
+            builder: (context, state) => const RoomsScreen(),
+          ),
+          GoRoute(
+            path: Routes.roomNew,
+            builder: (context, state) => const RoomFormScreen(),
+          ),
+          GoRoute(
+            path: Routes.roomEdit,
+            builder: (_, state) =>
+                RoomFormScreen(roomId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: Routes.roomCategoryNew,
+            builder: (context, state) => const RoomCategoryFormScreen(),
+          ),
+          GoRoute(
+            path: Routes.roomCategoryEdit,
+            builder: (_, state) =>
+                RoomCategoryFormScreen(categoryId: state.pathParameters['id']),
           ),
           GoRoute(
             path: Routes.inventories,
