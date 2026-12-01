@@ -4,10 +4,12 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/theme/app_spacing.dart';
 import '../../../establishment/presentation/providers/establishment_providers.dart';
+import '../../domain/entities/agent_report_kpis.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/restaurant_report_kpis.dart';
 import '../providers/restaurant_report_providers.dart';
 import '../theme/report_colors.dart';
+import 'agent_breakdown_sheet.dart';
 
 /// Grille 2×2 des KPIs restaurant (CA, commandes, panier, clients).
 class RestaurantReportKpiGrid extends ConsumerWidget {
@@ -87,6 +89,7 @@ class _KpiGrid extends StatelessWidget {
                 iconBackground: ReportColors.kpiRevenueSoft,
                 value: RestaurantReportKpiGrid.formatAmount(kpis.revenue),
                 label: "Chiffre d'affaires",
+                kpi: RestaurantKpi.revenue,
                 trend: RestaurantReportKpiGrid.formatPercent(
                   kpis.revenueChangePercent,
                   comparisonLabel,
@@ -103,6 +106,7 @@ class _KpiGrid extends StatelessWidget {
                 iconBackground: ReportColors.kpiOrdersSoft,
                 value: '${kpis.ordersCount}',
                 label: activityLabel,
+                kpi: RestaurantKpi.orders,
                 trend: RestaurantReportKpiGrid.formatPercent(
                   kpis.ordersChangePercent,
                   comparisonLabel,
@@ -123,6 +127,7 @@ class _KpiGrid extends StatelessWidget {
                 iconBackground: ReportColors.kpiBasketSoft,
                 value: RestaurantReportKpiGrid.formatAmount(kpis.averageBasket),
                 label: 'Panier moyen',
+                kpi: RestaurantKpi.averageBasket,
                 trend: RestaurantReportKpiGrid.formatPercent(
                   kpis.averageBasketChangePercent,
                   comparisonLabel,
@@ -139,6 +144,7 @@ class _KpiGrid extends StatelessWidget {
                 iconBackground: ReportColors.kpiClientsSoft,
                 value: '${kpis.clientsServed}',
                 label: 'Clients servis',
+                kpi: RestaurantKpi.clientsServed,
                 trend: RestaurantReportKpiGrid.formatPercent(
                   kpis.clientsServedChangePercent,
                   comparisonLabel,
@@ -164,8 +170,10 @@ class _KpiCard extends StatelessWidget {
     required this.trend,
     required this.trendUp,
     required this.trendUndefined,
+    required this.kpi,
   });
 
+  final RestaurantKpi kpi;
   final IconData icon;
   final Color iconColor;
   final Color iconBackground;
@@ -181,6 +189,22 @@ class _KpiCard extends StatelessWidget {
         ? ReportColors.textMuted
         : (trendUp ? ReportColors.trendUp : ReportColors.trendDown);
 
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => showAgentBreakdownSheet(
+          context,
+          kpi: kpi,
+          title: label,
+          color: iconColor,
+        ),
+        child: _buildCard(trendColor),
+      ),
+    );
+  }
+
+  Widget _buildCard(Color trendColor) {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(

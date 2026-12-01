@@ -1,3 +1,4 @@
+import '../entities/category_revenue_item.dart';
 import '../entities/product_sales_item.dart';
 import '../entities/report_date_range.dart';
 
@@ -13,5 +14,12 @@ abstract class RestaurantReportingRepository {
     required ReportDateRange range,
     String? categoryId,
     int? limit,
+  });
+
+  /// Chiffre d'affaires par catégorie de produits (commandes clôturées de
+  /// [range]), trié par montant décroissant.
+  Stream<List<CategoryRevenueItem>> watchRevenueByCategory({
+    required String establishmentId,
+    required ReportDateRange range,
   });
 }

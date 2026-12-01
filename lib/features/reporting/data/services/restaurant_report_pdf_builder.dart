@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import '../../domain/entities/category_revenue_item.dart';
 import '../../domain/entities/product_sales_item.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/restaurant_report_kpis.dart';
@@ -19,6 +20,7 @@ class RestaurantReportPdfBuilder {
     required RestaurantReportKpis kpis,
     required List<RevenueEvolutionPoint> revenueEvolution,
     required List<ProductSalesItem> productSales,
+    List<CategoryRevenueItem> categoryRevenue = const [],
   }) async {
     final document = pw.Document();
 
@@ -75,6 +77,10 @@ class RestaurantReportPdfBuilder {
           _SectionTitle('Ventes par produit'),
           pw.SizedBox(height: 8),
           _ProductSalesTable(productSales),
+          pw.SizedBox(height: 24),
+          _SectionTitle('Chiffre affaires par categorie'),
+          pw.SizedBox(height: 8),
+          _CategoryRevenueTable(categoryRevenue),
           pw.SizedBox(height: 16),
           pw.Divider(color: PdfColor.fromHex('#E7E9F1')),
           pw.Text(
@@ -307,6 +313,35 @@ class _ProductSalesTable extends pw.StatelessWidget {
         for (final item in items)
           [
             '${item.rank}',
+            item.label,
+            '${item.quantity}',
+            RestaurantReportPdfBuilder._money(item.amount),
+            '${item.percentage.toStringAsFixed(1)}%',
+          ],
+      ],
+    );
+  }
+}
+
+class _CategoryRevenueTable extends pw.StatelessWidget {
+  _CategoryRevenueTable(this.items);
+
+  final List<CategoryRevenueItem> items;
+
+  @override
+  pw.Widget build(pw.Context context) {
+    if (items.isEmpty) return pw.Text('Aucune vente sur la periode.');
+    return pw.TableHelper.fromTextArray(
+      headerDecoration: pw.BoxDecoration(color: PdfColor.fromHex('#FFF0F3')),
+      headerStyle: pw.TextStyle(
+        color: PdfColor.fromHex('#1B2744'),
+        fontWeight: pw.FontWeight.bold,
+      ),
+      cellStyle: pw.TextStyle(color: PdfColor.fromHex('#1B2744'), fontSize: 10),
+      headers: const ['Categorie', 'Qte', 'CA', 'Part'],
+      data: [
+        for (final item in items)
+          [
             item.label,
             '${item.quantity}',
             RestaurantReportPdfBuilder._money(item.amount),

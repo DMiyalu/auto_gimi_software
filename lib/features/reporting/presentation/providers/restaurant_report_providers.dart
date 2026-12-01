@@ -13,6 +13,8 @@ import '../../../restaurant/presentation/providers/commande_providers.dart';
 import '../../data/disabled_restaurant_report_mail_repository.dart';
 import '../../data/firebase_restaurant_report_mail_repository.dart';
 import '../../data/repositories/restaurant_reporting_repository_impl.dart';
+import '../../domain/entities/agent_report_kpis.dart';
+import '../../domain/entities/category_revenue_item.dart';
 import '../../domain/entities/product_sales_item.dart';
 import '../../domain/entities/report_date_range.dart';
 import '../../domain/entities/restaurant_report_kpis.dart';
@@ -59,9 +61,7 @@ class SendRestaurantReportController extends AsyncNotifier<void> {
     final role = ref.read(activeEstablishmentRoleProvider);
     if (role != EstablishmentRole.owner) {
       state = AsyncError(
-        StateError(
-          'Seul le propriétaire peut envoyer le rapport par e-mail.',
-        ),
+        StateError('Seul le propriétaire peut envoyer le rapport par e-mail.'),
         StackTrace.current,
       );
       return;
@@ -83,10 +83,7 @@ class SendRestaurantReportController extends AsyncNotifier<void> {
       try {
         await ref
             .read(restaurantReportMailRepositoryProvider)
-            .sendReport(
-              establishmentId: establishment.id,
-              kind: kind,
-            );
+            .sendReport(establishmentId: establishment.id, kind: kind);
       } on FirebaseFunctionsException catch (error) {
         throw StateError(_functionsMessage(error));
       }
@@ -99,8 +96,7 @@ class SendRestaurantReportController extends AsyncNotifier<void> {
     return switch (error.code) {
       'failed-precondition' =>
         'Aucun e-mail envoyé. Vérifiez l’e-mail du propriétaire.',
-      'permission-denied' =>
-        'Seul le propriétaire peut envoyer le rapport.',
+      'permission-denied' => 'Seul le propriétaire peut envoyer le rapport.',
       'unauthenticated' => 'Authentification requise.',
       _ => 'Échec de l’envoi du rapport (${error.code}).',
     };
@@ -148,6 +144,31 @@ final restaurantReportKpisProvider = Provider<AsyncValue<RestaurantReportKpis>>(
   },
 );
 
+/// Répartition des KPIs par serveur sur la période active.
+final restaurantReportKpisByAgentProvider =
+    Provider<AsyncValue<List<AgentReportKpis>>>((ref) {
+      final range = ref.watch(reportDateRangeProvider);
+      final commandesAsync = ref.watch(commandesProvider);
+      return commandesAsync.whenData(
+        (commandes) => RestaurantReportAggregator.computeKpisByAgent(
+          commandes: commandes,
+          range: range,
+        ),
+      );
+    });
+
+/// Chiffre d'affaires par catégorie de produits sur la période active.
+final categoryRevenueProvider = StreamProvider<List<CategoryRevenueItem>>((
+  ref,
+) {
+  final establishment = ref.watch(currentEstablishmentProvider).valueOrNull;
+  if (establishment == null) return Stream.value(const []);
+  final range = ref.watch(reportDateRangeProvider);
+  return ref
+      .watch(restaurantReportingRepositoryProvider)
+      .watchRevenueByCategory(establishmentId: establishment.id, range: range);
+});
+
 final revenueEvolutionProvider =
     Provider<AsyncValue<List<RevenueEvolutionPoint>>>((ref) {
       final range = ref.watch(reportDateRangeProvider);
@@ -177,15 +198,13 @@ final effectiveReportCategoryProvider =
       });
     });
 
-final topProductSalesProvider =
-    StreamProvider<List<ProductSalesItem>>((ref) {
-      return _watchProductSales(ref, limit: 5);
-    });
+final topProductSalesProvider = StreamProvider<List<ProductSalesItem>>((ref) {
+  return _watchProductSales(ref, limit: 5);
+});
 
-final allProductSalesProvider =
-    StreamProvider<List<ProductSalesItem>>((ref) {
-      return _watchProductSales(ref, limit: null);
-    });
+final allProductSalesProvider = StreamProvider<List<ProductSalesItem>>((ref) {
+  return _watchProductSales(ref, limit: null);
+});
 
 Stream<List<ProductSalesItem>> _watchProductSales(
   Ref ref, {

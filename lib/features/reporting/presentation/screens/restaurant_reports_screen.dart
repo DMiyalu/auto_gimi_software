@@ -12,6 +12,7 @@ import '../../domain/services/restaurant_report_aggregator.dart';
 import '../../../shell/presentation/widgets/primary_scaffold.dart';
 import '../providers/restaurant_report_providers.dart';
 import '../theme/report_colors.dart';
+import '../widgets/category_revenue_card.dart';
 import '../widgets/product_sales_breakdown_card.dart';
 import '../widgets/report_date_range_selector.dart';
 import '../widgets/restaurant_report_kpi_grid.dart';
@@ -86,6 +87,8 @@ class _RestaurantReportsScreenState
             const RevenueEvolutionChart(),
             const SizedBox(height: AppSpacing.sm),
             const ProductSalesBreakdownCard(),
+            const SizedBox(height: AppSpacing.sm),
+            const CategoryRevenueCard(),
           ],
         ),
       ),
@@ -127,6 +130,13 @@ class _RestaurantReportsScreenState
             limit: null,
           )
           .first;
+      final categoryRevenue = await ref
+          .read(restaurantReportingRepositoryProvider)
+          .watchRevenueByCategory(
+            establishmentId: establishment.id,
+            range: range,
+          )
+          .first;
 
       final bytes = await const RestaurantReportPdfBuilder().build(
         establishmentName: establishment.name,
@@ -136,6 +146,7 @@ class _RestaurantReportsScreenState
         kpis: kpis,
         revenueEvolution: revenueEvolution,
         productSales: productSales,
+        categoryRevenue: categoryRevenue,
       );
 
       await Printing.sharePdf(

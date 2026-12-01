@@ -1,4 +1,3 @@
-import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:drift/drift.dart';
 import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:auto_mobile_software/features/establishment/domain/models/establishment_role.dart';
 import 'package:auto_mobile_software/core/database/app_database.dart';
 import 'package:auto_mobile_software/core/domain/app_currency.dart';
 import 'package:auto_mobile_software/core/domain/business_category.dart';
@@ -215,10 +215,9 @@ void main() {
       // 2. KPIs issus des commandes clôturées du jour.
       // NumberFormat fr utilise un espace insécable comme séparateur.
       final amountFormat = NumberFormat('#,##0', 'fr');
-      expect(
-        find.text('${amountFormat.format(35000)} CDF'),
-        findsOneWidget,
-      ); // CA
+      // CA : indicateur + carte « CA par catégorie » (tout est en Plats).
+      expect(find.text('${amountFormat.format(35000)} CDF'), findsNWidgets(2));
+      expect(find.text("Chiffre d'affaires par catégorie"), findsOneWidget);
       expect(find.text('2'), findsWidgets); // commandes (+ éventuellement rank)
       expect(
         find.text('${amountFormat.format(17500)} CDF'),
@@ -234,7 +233,10 @@ void main() {
       expect(find.text("Évolution du chiffre d'affaires"), findsOneWidget);
       expect(find.text('CA (CDF)'), findsOneWidget);
       expect(find.text('Répartition des ventes par catégorie'), findsOneWidget);
-      expect(find.text('Plats'), findsOneWidget);
+      expect(
+        find.text('Plats'),
+        findsNWidgets(2),
+      ); // sélecteur + CA par catégorie
       expect(find.text('Poulet braisé'), findsOneWidget);
       expect(find.text('Riz gras'), findsOneWidget);
 
@@ -253,6 +255,15 @@ void main() {
       await tester.tap(find.byIcon(Icons.close_rounded));
       await tester.pumpAndSettle();
       expect(find.text('Produits — Plats'), findsNothing);
+
+      // 4 bis. Un tap sur un indicateur ouvre la répartition par serveur.
+      await tester.tap(find.text("Chiffre d'affaires"));
+      await tester.pumpAndSettle();
+      expect(find.text('Répartition par serveur'), findsOneWidget);
+      expect(find.text('Non assigné'), findsOneWidget);
+      await tester.tapAt(const Offset(20, 20));
+      await tester.pumpAndSettle();
+      expect(find.text('Répartition par serveur'), findsNothing);
 
       // 5. Filtre de période.
       await tester.tap(find.byType(ReportDateRangeSelector));
