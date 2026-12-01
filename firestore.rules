@@ -255,7 +255,7 @@ service cloud.firestore {
             'clients', 'vehicules', 'categories', 'services',
             'product_categories', 'produits',
             'room_categories', 'rooms',
-            'prestations', 'ventes', 'jetons',
+            'prestations', 'ligne_prestations', 'ventes', 'jetons',
             'alertes', 'notifications',
             'commandes', 'ligne_commandes', 'commande_envois', 'factures',
             'paiements'
