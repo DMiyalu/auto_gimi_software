@@ -18,7 +18,10 @@ final commandesProvider = StreamProvider<List<CommandeEntity>>((ref) {
   if (establishment == null) return Stream.value(const []);
   return ref
       .watch(commandeRepositoryProvider)
-      .watchCommandes(establishmentId: establishment.id);
+      .watchCommandes(
+        establishmentId: establishment.id,
+        servedByMemberId: ref.watch(activityAuthorScopeProvider),
+      );
 });
 
 final commandeProvider = StreamProvider.family<CommandeEntity?, String>((
@@ -27,9 +30,16 @@ final commandeProvider = StreamProvider.family<CommandeEntity?, String>((
 ) {
   final establishment = ref.watch(currentEstablishmentProvider).valueOrNull;
   if (establishment == null) return Stream.value(null);
-  return ref
+  final authorScope = ref.watch(activityAuthorScopeProvider);
+  final stream = ref
       .watch(commandeRepositoryProvider)
       .watchCommande(establishmentId: establishment.id, id: commandeId);
+  if (authorScope == null) return stream;
+  // Agent : une commande servie par quelqu'un d'autre reste invisible, même
+  // ouverte par lien direct.
+  return stream.map(
+    (commande) => commande?.servedByMemberId == authorScope ? commande : null,
+  );
 });
 
 final commandeLinesProvider =
@@ -353,6 +363,12 @@ class CommandeController extends AsyncNotifier<void> {
     state = const AsyncLoading();
     state = await AsyncValue.guard(() async {
       _ensureCanCreateActivities();
+      // Un agent ne voit que ses commandes : la réattribuer la lui ferait
+      // perdre de vue. Seule la gestion change le serveur.
+      _ensure(
+        ref.read(activityAuthorScopeProvider) == null,
+        'Seul un gérant peut changer le serveur d’une commande.',
+      );
       await ref
           .read(commandeRepositoryProvider)
           .assignServedByMember(

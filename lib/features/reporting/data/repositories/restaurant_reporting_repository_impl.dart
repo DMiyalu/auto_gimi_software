@@ -20,6 +20,7 @@ class RestaurantReportingRepositoryImpl
     required ReportDateRange range,
     String? categoryId,
     int? limit,
+    String? servedByMemberId,
   }) {
     final query =
         _database.select(_database.ligneCommandes).join([
@@ -49,6 +50,11 @@ class RestaurantReportingRepositoryImpl
 
     if (categoryId != null) {
       query.where(_database.produits.categorieId.equals(categoryId));
+    }
+    if (servedByMemberId != null) {
+      query.where(
+        _database.commandes.servedByMemberId.equals(servedByMemberId),
+      );
     }
 
     return query.watch().map((rows) {
@@ -104,6 +110,7 @@ class RestaurantReportingRepositoryImpl
   Stream<List<CategoryRevenueItem>> watchRevenueByCategory({
     required String establishmentId,
     required ReportDateRange range,
+    String? servedByMemberId,
   }) {
     final db = _database;
     final query =
@@ -132,6 +139,9 @@ class RestaurantReportingRepositoryImpl
               db.commandes.createdAt.isBiggerOrEqualValue(range.start) &
               db.commandes.createdAt.isSmallerThanValue(range.end),
         );
+    if (servedByMemberId != null) {
+      query.where(db.commandes.servedByMemberId.equals(servedByMemberId));
+    }
 
     return query.watch().map((rows) {
       final aggregates = <String?, _CategoryAgg>{};

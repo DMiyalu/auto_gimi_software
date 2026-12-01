@@ -1713,7 +1713,10 @@ class _DetailsTabState extends ConsumerState<_DetailsTab> {
         const SizedBox(height: 14),
         _TeamMemberSelectorField(
           member: selectedMember,
-          enabled: enabled && members.isNotEmpty,
+          enabled:
+              enabled &&
+              members.isNotEmpty &&
+              ref.watch(activityAuthorScopeProvider) == null,
           onTap: () => _showServedByPicker(members),
         ),
         const SizedBox(height: 32),

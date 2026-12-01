@@ -14,12 +14,17 @@ abstract class RestaurantReportingRepository {
     required ReportDateRange range,
     String? categoryId,
     int? limit,
+    String? servedByMemberId,
   });
 
   /// Chiffre d'affaires par catégorie de produits (commandes clôturées de
   /// [range]), trié par montant décroissant.
+  ///
+  /// Pour les deux requêtes, [servedByMemberId] non nul restreint aux
+  /// commandes de ce serveur (rapports d'un agent).
   Stream<List<CategoryRevenueItem>> watchRevenueByCategory({
     required String establishmentId,
     required ReportDateRange range,
+    String? servedByMemberId,
   });
 }

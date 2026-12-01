@@ -34,6 +34,11 @@ enum EstablishmentRole {
   /// Gestion : suivre et clôturer la caisse.
   bool get canManageCaisse => this == owner || this == manager;
 
+  /// Opérationnel : l'agent ne voit que ses propres activités (commandes
+  /// dont il est le serveur), y compris dans ses rapports. La gestion voit
+  /// toutes les opérations de l'établissement.
+  bool get seesOnlyOwnActivities => this == agent;
+
   /// Pilotage : tableau de bord d'administration.
   bool get canAccessPilotage => this == owner;
 

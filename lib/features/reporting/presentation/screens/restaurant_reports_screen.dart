@@ -33,6 +33,7 @@ class _RestaurantReportsScreenState
 
   @override
   Widget build(BuildContext context) {
+    final ownScope = ref.watch(activityAuthorScopeProvider) != null;
     return PrimaryScaffold(
       body: ColoredBox(
         color: ReportColors.pageBackground,
@@ -41,15 +42,30 @@ class _RestaurantReportsScreenState
           children: [
             Row(
               children: [
-                const Expanded(
-                  child: Text(
-                    'Aperçu des activités',
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
-                      color: ReportColors.textPrimary,
-                      height: 1.2,
-                    ),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Aperçu des activités',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w800,
+                          color: ReportColors.textPrimary,
+                          height: 1.2,
+                        ),
+                      ),
+                      if (ownScope)
+                        const Text(
+                          'Mes ventes',
+                          key: Key('report_own_scope_label'),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: ReportColors.accent,
+                          ),
+                        ),
+                    ],
                   ),
                 ),
                 OutlinedButton.icon(
@@ -128,6 +144,7 @@ class _RestaurantReportsScreenState
             range: range,
             categoryId: null,
             limit: null,
+            servedByMemberId: ref.read(activityAuthorScopeProvider),
           )
           .first;
       final categoryRevenue = await ref
@@ -135,6 +152,7 @@ class _RestaurantReportsScreenState
           .watchRevenueByCategory(
             establishmentId: establishment.id,
             range: range,
+            servedByMemberId: ref.read(activityAuthorScopeProvider),
           )
           .first;
 

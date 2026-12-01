@@ -116,6 +116,17 @@ final currentMemberIdProvider = Provider<String?>((ref) {
   return ref.watch(authStateProvider).valueOrNull?.uid;
 });
 
+/// Portée « auteur » des activités visibles : l'uid de l'agent connecté (il
+/// ne voit que les commandes qu'il sert), `null` pour la gestion (tout
+/// l'établissement). Filtre d'affichage uniquement : la synchro reste
+/// complète sur chaque appareil.
+final activityAuthorScopeProvider = Provider<String?>((ref) {
+  final role = ref.watch(activeEstablishmentRoleProvider);
+  if (role == null || !role.seesOnlyOwnActivities) return null;
+  // Sans uid, ne rien montrer plutôt que tout montrer.
+  return ref.watch(currentMemberIdProvider) ?? '';
+});
+
 final establishmentMembersProvider = StreamProvider<List<EstablishmentMember>>((
   ref,
 ) {

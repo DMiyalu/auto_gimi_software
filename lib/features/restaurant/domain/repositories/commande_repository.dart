@@ -3,8 +3,11 @@ import '../entities/commande_envoi_entity.dart';
 import '../entities/ligne_commande_entity.dart';
 
 abstract class CommandeRepository {
+  /// [servedByMemberId] non nul : seulement les commandes de ce serveur
+  /// (portée d'un agent).
   Stream<List<CommandeEntity>> watchCommandes({
     required String establishmentId,
+    String? servedByMemberId,
   });
 
   Stream<CommandeEntity?> watchCommande({

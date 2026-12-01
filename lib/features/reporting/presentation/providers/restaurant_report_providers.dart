@@ -166,7 +166,11 @@ final categoryRevenueProvider = StreamProvider<List<CategoryRevenueItem>>((
   final range = ref.watch(reportDateRangeProvider);
   return ref
       .watch(restaurantReportingRepositoryProvider)
-      .watchRevenueByCategory(establishmentId: establishment.id, range: range);
+      .watchRevenueByCategory(
+        establishmentId: establishment.id,
+        range: range,
+        servedByMemberId: ref.watch(activityAuthorScopeProvider),
+      );
 });
 
 final revenueEvolutionProvider =
@@ -230,5 +234,6 @@ Stream<List<ProductSalesItem>> _watchProductSales(
         range: range,
         categoryId: categoryId,
         limit: limit,
+        servedByMemberId: ref.watch(activityAuthorScopeProvider),
       );
 }

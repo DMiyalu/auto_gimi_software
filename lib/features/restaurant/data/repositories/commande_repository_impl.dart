@@ -18,14 +18,18 @@ class CommandeRepositoryImpl implements CommandeRepository {
   @override
   Stream<List<CommandeEntity>> watchCommandes({
     required String establishmentId,
+    String? servedByMemberId,
   }) {
     final query = _database.select(_database.commandes)
       ..where(
         (c) =>
             c.establishmentId.equals(establishmentId) &
             c.isDeleted.equals(false),
-      )
-      ..orderBy([(c) => OrderingTerm.desc(c.createdAt)]);
+      );
+    if (servedByMemberId != null) {
+      query.where((c) => c.servedByMemberId.equals(servedByMemberId));
+    }
+    query.orderBy([(c) => OrderingTerm.desc(c.createdAt)]);
 
     return query.watch().map((rows) => rows.map(_commandeFromDrift).toList());
   }
