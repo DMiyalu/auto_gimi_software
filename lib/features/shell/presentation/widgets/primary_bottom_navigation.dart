@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/routing/routes.dart';
 import '../../../../core/domain/business_category.dart';
+import '../../../establishment/presentation/providers/establishment_providers.dart';
 import '../../../primary_module/controllers/primary_module_providers.dart';
 
 /// Navigation basse commune à tous les métiers. Les icônes ne changent
@@ -17,6 +18,7 @@ class PrimaryBottomNavigation extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(primaryModuleConfigProvider);
+    final isOwner = ref.watch(canAccessPilotageProvider);
 
     final defaultDestinations = [
       (
@@ -50,7 +52,23 @@ class PrimaryBottomNavigation extends ConsumerWidget {
         route: Routes.more,
       ),
     ];
-    final destinations = config.category == BusinessCategory.hotelGuestHouse
+    const pilotageDestination = (
+      icon: Icons.space_dashboard_outlined,
+      selectedIcon: Icons.space_dashboard,
+      label: 'Pilotage',
+      route: Routes.pilotage,
+    );
+    // Propriétaire : Pilotage | activité | catalogue | rapports | plus
+    // (les clients passent dans le menu Plus).
+    final destinations = isOwner
+        ? [
+            pilotageDestination,
+            defaultDestinations[0],
+            defaultDestinations[2],
+            defaultDestinations[3],
+            defaultDestinations[4],
+          ]
+        : config.category == BusinessCategory.hotelGuestHouse
         ? [
             defaultDestinations[0],
             defaultDestinations[2],
@@ -116,9 +134,11 @@ class PrimaryBottomNavigation extends ConsumerWidget {
 
   int _selectedIndex(Iterable<String> routes) {
     final routeList = routes.toList();
-    if (location == Routes.dashboard) return 0;
-    for (var i = 1; i < routeList.length; i++) {
-      if (location.startsWith(routeList[i])) return i;
+    final exact = routeList.indexOf(location);
+    if (exact >= 0) return exact;
+    for (var i = 0; i < routeList.length; i++) {
+      final route = routeList[i];
+      if (route != Routes.dashboard && location.startsWith(route)) return i;
     }
     return -1;
   }

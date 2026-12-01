@@ -107,8 +107,12 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    // Propriétaire : landing Pilotage, les clients sont dans le menu Plus.
+    expect(find.text('Pilotage'), findsWidgets);
     expect(find.text('Prestations'), findsWidgets);
 
+    await tester.tap(find.text('Plus'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Clients'));
     await tester.pumpAndSettle();
 
@@ -187,6 +191,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text('Plus'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Clients'));
       await tester.pumpAndSettle();
       await tester.tap(find.byType(FloatingActionButton));

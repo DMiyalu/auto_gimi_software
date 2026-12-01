@@ -122,7 +122,11 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Commandes'), findsWidgets);
+      // Propriétaire : landing Pilotage, puis onglet Commandes.
+      expect(find.text('Pilotage'), findsWidgets);
+      await tester.tap(find.text('Commandes').last);
+      await tester.pumpAndSettle();
+      expect(find.byType(FloatingActionButton), findsOneWidget);
 
       final remoteCommandes = firestore.collection(
         'establishments/$_establishmentId/commandes',

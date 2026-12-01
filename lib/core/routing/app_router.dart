@@ -21,6 +21,7 @@ import '../../features/clients/presentation/screens/clients_list_screen.dart';
 import '../../features/garage/presentation/screens/new_prestation_screen.dart';
 import '../../features/garage/presentation/screens/prestation_detail_screen.dart';
 import '../../features/caisse/presentation/screens/caisse_screen.dart';
+import '../../features/pilotage/presentation/screens/pilotage_dashboard_screen.dart';
 import '../../features/inventory/presentation/screens/inventories_screen.dart';
 import '../../features/inventory/presentation/screens/inventory_detail_screen.dart';
 import '../../features/primary_module/models/activity_item.dart';
@@ -53,6 +54,7 @@ final routerProvider = Provider<GoRouter>((ref) {
   ref.listen(userProfileProvider, (_, __) => refresh.value++);
   ref.listen(userEstablishmentsProvider, (_, __) => refresh.value++);
   ref.listen(currentEstablishmentProvider, (_, __) => refresh.value++);
+  ref.listen(userMembershipsProvider, (_, __) => refresh.value++);
   ref.listen(signupSuccessPendingProvider, (_, __) => refresh.value++);
 
   return GoRouter(
@@ -113,7 +115,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         if (currentEstablishment.valueOrNull == null) {
           return Routes.establishmentOnboarding;
         }
-        if (onAuthScreen || onLanding || onSplash) return Routes.dashboard;
+        // Pilotage (propriétaire) : landing sur le tableau d'administration.
+        // Opérationnel et gestion : landing sur l'écran Commandes.
+        final isOwner = ref.read(canAccessPilotageProvider);
+        if (onAuthScreen || onLanding || onSplash) {
+          // Le rôle dépend des memberships : on attend leur chargement pour
+          // choisir la bonne page d'accueil.
+          if (ref.read(userMembershipsProvider).isLoading) {
+            return onSplash ? null : Routes.splash;
+          }
+          return isOwner ? Routes.pilotage : Routes.dashboard;
+        }
+        if (location == Routes.pilotage && !isOwner) return Routes.dashboard;
         return null;
       }
 
@@ -264,6 +277,10 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: Routes.roomCategoryEdit,
             builder: (_, state) =>
                 RoomCategoryFormScreen(categoryId: state.pathParameters['id']),
+          ),
+          GoRoute(
+            path: Routes.pilotage,
+            builder: (context, state) => const PilotageDashboardScreen(),
           ),
           GoRoute(
             path: Routes.caisse,

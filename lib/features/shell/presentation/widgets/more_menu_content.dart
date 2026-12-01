@@ -24,10 +24,19 @@ class MoreMenuContent extends ConsumerWidget {
     final establishment = ref.watch(currentEstablishmentProvider).valueOrNull;
     final canInviteMembers = ref.watch(canInviteMembersProvider);
     final canManageCaisse = ref.watch(canManageCaisseProvider);
+    final isOwner = ref.watch(canAccessPilotageProvider);
     final pendingInvitationCount =
         ref.watch(pendingInvitationsProvider).valueOrNull?.length ?? 0;
 
     final metierItems = [
+      // Le propriétaire n'a pas d'onglet Clients (remplacé par Pilotage).
+      if (isOwner)
+        _MenuEntry(
+          icon: Icons.people_outline,
+          title: config.clientsLabel,
+          subtitle: 'Consultez et gérez vos clients',
+          onTap: () => context.push(Routes.clients),
+        ),
       if (canManageCaisse && config.category.usesRestaurantWorkflow)
         _MenuEntry(
           icon: Icons.point_of_sale_outlined,
