@@ -8,6 +8,8 @@ import '../../../core/routing/routes.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../restaurant/presentation/providers/commande_providers.dart';
+import '../../restaurant/presentation/providers/pending_envoi_alert_providers.dart';
+import '../../restaurant/presentation/widgets/pending_envoi_alert_banner.dart';
 import '../controllers/primary_module_providers.dart';
 import '../models/activity_item.dart';
 import 'activity_card.dart';
@@ -28,6 +30,9 @@ class ActivityList extends ConsumerWidget {
     final pendingCounts = usesRestaurantWorkflow
         ? ref.watch(pendingEnvoiCountsProvider).valueOrNull ?? const {}
         : const <String, int>{};
+    final oldestPending = usesRestaurantWorkflow
+        ? ref.watch(oldestPendingEnvoiByCommandeProvider)
+        : const <String, DateTime>{};
 
     if (items.isEmpty) {
       return _EmptyState(config: config);
@@ -54,6 +59,7 @@ class ActivityList extends ConsumerWidget {
               ),
               child: _PendingBadge(
                 count: pendingCounts[item.id] ?? 0,
+                since: oldestPending[item.id],
                 child: ActivityCard(
                   item: item,
                   onTap: () {
@@ -184,9 +190,13 @@ class ActivityList extends ConsumerWidget {
 /// Pastille « à valider » posée sur une commande qui a des envois en
 /// attente de validation par le gérant.
 class _PendingBadge extends StatelessWidget {
-  const _PendingBadge({required this.count, required this.child});
+  const _PendingBadge({required this.count, required this.child, this.since});
 
   final int count;
+
+  /// Soumission de l'envoi en attente le plus ancien : la pastille affiche
+  /// alors le chrono (orange, puis rouge au-delà du seuil d'alerte).
+  final DateTime? since;
   final Widget child;
 
   @override
@@ -199,21 +209,30 @@ class _PendingBadge extends StatelessWidget {
         Positioned(
           top: -6,
           right: 10,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFF8A00),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              count == 1 ? '1 à valider' : '$count à valider',
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 11,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ),
+          child: since != null
+              ? EnvoiWaitingChip(
+                  since: since!,
+                  prefix: count == 1 ? '1 à valider' : '$count à valider',
+                  compact: true,
+                )
+              : Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF8A00),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    count == 1 ? '1 à valider' : '$count à valider',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
         ),
       ],
     );

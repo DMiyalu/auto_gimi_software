@@ -63,6 +63,12 @@ abstract class CommandeRepository {
     required String establishmentId,
   });
 
+  /// Envois en attente de validation de tout l'établissement, du plus
+  /// ancien au plus récent — sert au chrono et à l'alerte du gérant.
+  Stream<List<CommandeEnvoiEntity>> watchPendingEnvois({
+    required String establishmentId,
+  });
+
   /// Crée un envoi `ajout`. Avec [autoValidate] (gérant/propriétaire),
   /// l'envoi est validé et appliqué immédiatement ; sinon il reste en
   /// attente sans impacter stock ni total.

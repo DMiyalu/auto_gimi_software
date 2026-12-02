@@ -37,9 +37,17 @@ import '../utils/envoi_slip_print_flow.dart';
 import '../widgets/commande_envois_tab.dart';
 
 class CommandeDetailScreen extends ConsumerStatefulWidget {
-  const CommandeDetailScreen({super.key, required this.commandeId});
+  const CommandeDetailScreen({
+    super.key,
+    required this.commandeId,
+    this.initialTab = 1,
+  });
 
   final String commandeId;
+
+  /// Onglet ouvert à l'arrivée : 0 = Commandes (envois), 1 = Produits,
+  /// 2 = Détails.
+  final int initialTab;
 
   @override
   ConsumerState<CommandeDetailScreen> createState() =>
@@ -48,7 +56,7 @@ class CommandeDetailScreen extends ConsumerStatefulWidget {
 
 class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
   /// 0 = Commandes (envois), 1 = Produits, 2 = Détails.
-  int _tabIndex = 1;
+  late int _tabIndex = widget.initialTab;
   late final ConfettiController _confettiController;
   late final AudioPlayer _paymentSoundPlayer;
 
@@ -58,7 +66,10 @@ class _CommandeDetailScreenState extends ConsumerState<CommandeDetailScreen> {
     _confettiController = ConfettiController(
       duration: const Duration(milliseconds: 2200),
     );
-    _paymentSoundPlayer = AudioPlayer();
+    // Les assets sont déclarés sous `public/` (et non `assets/`, préfixe
+    // par défaut d'audioplayers).
+    _paymentSoundPlayer = AudioPlayer()
+      ..audioCache = AudioCache(prefix: 'public/');
   }
 
   @override

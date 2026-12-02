@@ -1,7 +1,7 @@
 name: auto_mobile_software
 description: Application mobile de gestion de garage automobile.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.10.7
@@ -40,6 +40,7 @@ dependencies:
   image: ^4.8.0
   pdf: ^3.11.3
   printing: ^5.14.2
+  vibration: ^3.1.8
 
 dev_dependencies:
   flutter_test:
@@ -57,3 +58,4 @@ flutter:
     - public/images/logo.png
     - public/images/icon.png
     - public/audio/cash_success.wav
+    - public/audio/order_alert.wav

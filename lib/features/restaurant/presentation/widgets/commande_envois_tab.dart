@@ -7,6 +7,7 @@ import '../../../establishment/presentation/providers/establishment_providers.da
 import '../../domain/entities/commande_entity.dart';
 import '../../domain/entities/commande_envoi_entity.dart';
 import '../providers/commande_providers.dart';
+import 'pending_envoi_alert_banner.dart';
 
 /// Onglet « Commandes » du détail : historique des envois (lignes commande)
 /// avec leur statut. Le gérant y valide, rejette ou réimprime les bons.
@@ -167,10 +168,13 @@ class _EnvoiCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              _StatusPill(
-                label: commandeEnvoiStatusLabel(envoi.status),
-                color: statusColor,
-              ),
+              if (envoi.isPending)
+                EnvoiWaitingChip(since: envoi.createdAt)
+              else
+                _StatusPill(
+                  label: commandeEnvoiStatusLabel(envoi.status),
+                  color: statusColor,
+                ),
             ],
           ),
           const SizedBox(height: 4),

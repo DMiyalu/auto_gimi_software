@@ -66,6 +66,38 @@ class ReportDateRange {
     );
   }
 
+  /// Semaine calendaire en cours : du lundi 00:00 à demain 00:00.
+  factory ReportDateRange.thisWeek([DateTime? now]) {
+    final today = ReportDateRange.today(now);
+    return ReportDateRange(
+      start: today.start.subtract(
+        Duration(days: today.start.weekday - DateTime.monday),
+      ),
+      end: today.end,
+      preset: ReportPeriodPreset.custom,
+    );
+  }
+
+  /// Mois calendaire en cours : du 1er 00:00 à demain 00:00.
+  factory ReportDateRange.thisMonth([DateTime? now]) {
+    final today = ReportDateRange.today(now);
+    return ReportDateRange(
+      start: DateTime(today.start.year, today.start.month),
+      end: today.end,
+      preset: ReportPeriodPreset.custom,
+    );
+  }
+
+  /// Une seule journée : `[jour 00:00, lendemain 00:00)`.
+  factory ReportDateRange.singleDay(DateTime day) {
+    final start = DateTime(day.year, day.month, day.day);
+    return ReportDateRange(
+      start: start,
+      end: DateTime(start.year, start.month, start.day + 1),
+      preset: ReportPeriodPreset.custom,
+    );
+  }
+
   factory ReportDateRange.custom({
     required DateTime start,
     required DateTime end,
@@ -94,10 +126,4 @@ class ReportDateRange {
   int get hashCode => Object.hash(start, end, preset);
 }
 
-enum ReportPeriodPreset {
-  today,
-  yesterday,
-  last7Days,
-  last30Days,
-  custom,
-}
+enum ReportPeriodPreset { today, yesterday, last7Days, last30Days, custom }

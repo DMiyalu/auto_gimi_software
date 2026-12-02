@@ -69,4 +69,5 @@ abstract final class Routes {
   static String activityDetailPath(String id) => '/activity/$id';
   static String prestationDetailPath(String id) => '/prestations/$id';
   static String commandeDetailPath(String id) => '/commandes/$id';
+  static String commandeEnvoisPath(String id) => '/commandes/$id?tab=envois';
 }

@@ -12,6 +12,7 @@ import '../../restaurant/presentation/providers/commande_providers.dart';
 import '../config/business_module_config.dart';
 import '../config/business_module_configs.dart';
 import '../models/activity_item.dart';
+import '../models/activity_period_filter.dart';
 
 /// Métier actif, dérivé de l'établissement réel. `garageAuto` sert de
 /// valeur par défaut le temps que l'établissement se charge.
@@ -159,9 +160,25 @@ Color _statusColorFor(String key) {
   };
 }
 
-/// Liste affichée après application de la recherche et du filtre de statut.
-final filteredActivityListProvider = Provider<List<ActivityItem>>((ref) {
+/// Filtre par période sélectionné (`null` = toutes les périodes).
+final modulePeriodFilterProvider = StateProvider<ActivityPeriodFilter?>(
+  (ref) => null,
+);
+
+/// Liste d'activité restreinte à la période sélectionnée, avant filtre de
+/// statut et recherche — sert aussi aux pastilles des filtres de statut.
+final periodFilteredActivityListProvider = Provider<List<ActivityItem>>((ref) {
   final items = ref.watch(activityListProvider);
+  final period = ref.watch(modulePeriodFilterProvider);
+  if (period == null) return items;
+  final range = period.resolve();
+  return items.where((item) => range.contains(item.time)).toList();
+});
+
+/// Liste affichée après application de la période, de la recherche et du
+/// filtre de statut.
+final filteredActivityListProvider = Provider<List<ActivityItem>>((ref) {
+  final items = ref.watch(periodFilteredActivityListProvider);
   final query = ref.watch(moduleSearchQueryProvider).trim().toLowerCase();
   final filterKey = ref.watch(moduleSelectedFilterProvider);
 

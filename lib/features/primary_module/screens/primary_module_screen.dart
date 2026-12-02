@@ -8,6 +8,7 @@ import '../../shell/presentation/widgets/primary_scaffold.dart';
 import '../widgets/activity_list.dart';
 import '../widgets/module_fab.dart';
 import '../widgets/module_search_bar.dart';
+import '../widgets/period_filter_sheet.dart';
 import '../widgets/status_filters.dart';
 
 /// Écran de l'activité principale — le même fondement UI sert tous les
@@ -27,6 +28,7 @@ class PrimaryModuleScreen extends ConsumerWidget {
       body: Column(
         children: [
           ModuleSearchBar(),
+          ActivePeriodChip(),
           SizedBox(height: AppSpacing.md),
           StatusFilters(),
           SizedBox(height: AppSpacing.sm),

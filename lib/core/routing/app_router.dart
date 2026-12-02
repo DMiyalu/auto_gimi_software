@@ -312,8 +312,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           ),
           GoRoute(
             path: Routes.commandeDetail,
-            builder: (context, state) =>
-                CommandeDetailScreen(commandeId: state.pathParameters['id']!),
+            builder: (context, state) => CommandeDetailScreen(
+              commandeId: state.pathParameters['id']!,
+              initialTab: state.uri.queryParameters['tab'] == 'envois' ? 0 : 1,
+            ),
           ),
           GoRoute(
             path: Routes.prestationDetail,

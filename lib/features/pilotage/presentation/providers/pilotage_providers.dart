@@ -10,17 +10,8 @@ import '../../../reporting/domain/services/restaurant_report_aggregator.dart';
 import '../../../restaurant/presentation/providers/commande_providers.dart';
 
 /// Semaine calendaire en cours : du lundi 00:00 à demain 00:00.
-ReportDateRange currentWeekRange([DateTime? now]) {
-  final today = ReportDateRange.today(now);
-  final monday = today.start.subtract(
-    Duration(days: today.start.weekday - DateTime.monday),
-  );
-  return ReportDateRange(
-    start: monday,
-    end: today.end,
-    preset: ReportPeriodPreset.custom,
-  );
-}
+ReportDateRange currentWeekRange([DateTime? now]) =>
+    ReportDateRange.thisWeek(now);
 
 /// KPIs du jour (comparés à hier).
 final pilotageTodayKpisProvider = Provider<AsyncValue<RestaurantReportKpis>>((

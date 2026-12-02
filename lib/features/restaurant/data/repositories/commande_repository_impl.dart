@@ -215,6 +215,21 @@ class CommandeRepositoryImpl implements CommandeRepository {
   }
 
   @override
+  Stream<List<CommandeEnvoiEntity>> watchPendingEnvois({
+    required String establishmentId,
+  }) {
+    final query = _database.select(_database.commandeEnvois)
+      ..where(
+        (e) =>
+            e.establishmentId.equals(establishmentId) &
+            e.statut.equals(CommandeEnvoiStatus.enAttente) &
+            e.isDeleted.equals(false),
+      )
+      ..orderBy([(e) => OrderingTerm.asc(e.createdAt)]);
+    return query.watch().map((rows) => rows.map(_envoiFromDrift).toList());
+  }
+
+  @override
   Future<CommandeEnvoiEntity> submitEnvoi({
     required String establishmentId,
     required String commandeId,
